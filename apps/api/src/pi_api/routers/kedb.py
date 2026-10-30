@@ -12,6 +12,7 @@ from pi_api.deps import require_feature
 from pi_core.agents.rag.agent import RAGAgent
 from pi_core.queue import get_redis_pool
 from pi_core.schemas import JobEnqueueResponse, KedbArticulo, KedbArticuloUpdate, KedbEstado
+from pi_core.services.kedb_lifecycle import KedbLifecycle
 from pi_core.services.kedb_publisher import KedbPublisher
 from pi_core.storage.kedb_store.store import InvalidEstadoTransition
 
@@ -25,6 +26,10 @@ def get_rag() -> RAGAgent:
 
 def get_publisher() -> KedbPublisher:
     return KedbPublisher(get_store(), get_rag())
+
+
+def get_lifecycle() -> KedbLifecycle:
+    return KedbLifecycle(get_store(), get_publisher)
 
 
 @router.post(
@@ -74,19 +79,12 @@ async def get_articulo(articulo_id: str):
 @router.patch("/articulos/{articulo_id}", response_model=KedbArticulo)
 async def update_articulo(articulo_id: str, body: KedbArticuloUpdate):
     """HU10 — approve / edit / reject article."""
-    store = get_store()
-    previo = store.get(articulo_id)
     try:
-        articulo = store.update(articulo_id, body)
+        articulo = await asyncio.to_thread(get_lifecycle().update, articulo_id, body)
     except InvalidEstadoTransition as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     if not articulo:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
-    if articulo.estado == KedbEstado.VALIDADO:
-        await asyncio.to_thread(get_publisher().publish, articulo)
-    elif previo is not None and previo.estado == KedbEstado.VALIDADO:
-        # Reusable knowledge must not outlive its validation (FR-006).
-        await asyncio.to_thread(get_publisher().unpublish, articulo_id)
     return articulo
 
 
