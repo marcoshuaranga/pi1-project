@@ -17,6 +17,13 @@ docker compose exec -T -e GIT_COMMIT=$(git rev-parse HEAD) -e GIT_DIRTY=$([ -n "
   uv run --no-sync python - < scripts/export_evaluation_evidence.py > docs/evidence/sprint3/evaluation_results_golden.json
 ```
 
+**Regeneración del 2026-11-11.** El índice Chroma se reconstruyó tras resetear los contenedores (57.749 tickets,
+proveedor de embeddings `azure`) y la colección `tickets` se recreó con `hnsw:search_ef=100` (con el default, 8
+consultas fallaban con `ef or M is too small`). Las cifras cambiaron respecto a la versión del 2026-10-11
+(F1 macro 0.8061 → **0.7850**; Recall@5 exacto 0.2216 → **0.1568**; Recall@5 por categoría 0.9459 → **0.8541**;
+Kappa 0.9242 sin cambio). No se aisló la causa: el código de retrieval cambió el 2026-10-30 (`6e4625e`) y los embeddings
+pasaron de `openai` a `azure`. Dos corridas consecutivas con el mismo índice dieron cifras idénticas.
+
 La evaluación es determinista (no muestrea: recorre los 185 tickets del golden set, 15 más quedan fuera por
 `Fuera de top-9`); la semilla `42` solo gobernó el muestreo estratificado del golden set.
 Recall@5 **exacto** = el propio ticket aparece en el top-5; **por categoría** = alguna de las 5 soluciones
