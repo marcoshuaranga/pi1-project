@@ -8,6 +8,9 @@ from chromadb.api.models.Collection import Collection
 from pi_core.config import Settings, get_settings
 
 
+TICKETS_HNSW_SEARCH_EF = 100
+
+
 @lru_cache
 def _chroma_client(host: str, port: int) -> chromadb.HttpClient:
     return chromadb.HttpClient(host=host, port=port)
@@ -15,9 +18,12 @@ def _chroma_client(host: str, port: int) -> chromadb.HttpClient:
 
 @lru_cache
 def _tickets_collection(host: str, port: int, name: str) -> Collection:
+    # search_ef > n_results (top_k * overfetch): con el default (10) HNSW puede devolver
+    # menos vecinos que los pedidos y Chroma falla con "ef or M is too small".
+    # Solo aplica al crear la colección; no se puede modificar después.
     return _chroma_client(host, port).get_or_create_collection(
         name=name,
-        metadata={"hnsw:space": "cosine"},
+        metadata={"hnsw:space": "cosine", "hnsw:search_ef": TICKETS_HNSW_SEARCH_EF},
     )
 
 
