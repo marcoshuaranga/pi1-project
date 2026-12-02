@@ -155,6 +155,9 @@ export default function DashboardPage() {
 
   const cobertura = dashboard?.cobertura_kedb as Record<string, unknown> | undefined;
   const sinDatos = dashboard?.sin_datos === true;
+  const ie3 = dashboard?.ie3_cobertura_recurrentes as Record<string, unknown> | undefined;
+  const ie3Borradores = ie3?.con_borradores as Record<string, unknown> | undefined;
+  const ie3Universo = ie3?.universo as Record<string, unknown> | undefined;
   const tipoEvidencia = String(evaluacion?.tipo_evidencia ?? "proxy");
 
   return (
@@ -308,6 +311,44 @@ export default function DashboardPage() {
               </div>
             </div>
           )}
+
+          <section className="card bg-base-100 shadow mb-4" aria-labelledby="ie3-titulo">
+            <div className="card-body gap-3 p-4 !flex-none">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="ie3-titulo" className="card-title text-sm">
+                  IE3 · Cobertura KEDB sobre incidencias recurrentes
+                </h2>
+                <span className="badge badge-success badge-sm">
+                  {String(ie3?.tipo_evidencia ?? "medido")}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+                <strong className="text-2xl text-primary">
+                  {typeof ie3?.valor === "number" ? formatPorcentaje(ie3.valor) : "Sin datos"}
+                </strong>
+                <span>
+                  Validados: {String(ie3?.numerador ?? 0)} / {String(ie3?.denominador ?? 0)}
+                </span>
+                <span>
+                  Validados + borradores:{" "}
+                  {typeof ie3Borradores?.valor === "number"
+                    ? `${formatPorcentaje(ie3Borradores.valor)} (${String(ie3Borradores.numerador)} / ${String(ie3Borradores.denominador)})`
+                    : "Sin datos"}
+                </span>
+              </div>
+              <p className="text-xs opacity-70">
+                Universo global: {Number(ie3Universo?.recurrentes ?? 0).toLocaleString("es-PE")} recurrentes de{" "}
+                {Number(ie3Universo?.tickets_procesados ?? 0).toLocaleString("es-PE")} tickets procesados
+                {typeof ie3Universo?.recurrencia === "number"
+                  ? ` (${formatPorcentaje(ie3Universo.recurrencia)})`
+                  : ""}
+                . No cambia con los filtros de artículos.
+              </p>
+              <p className="text-xs opacity-70" title={String(ie3?.normalizacion_titulo ?? "")}>
+                Normalización: minúsculas, eliminación de marcas diacríticas y espacios normalizados.
+              </p>
+            </div>
+          </section>
 
           <section className="card bg-base-100 shadow mb-4" aria-labelledby="evaluacion-titulo">
             <div className="card-body gap-3 p-4 !flex-none">
