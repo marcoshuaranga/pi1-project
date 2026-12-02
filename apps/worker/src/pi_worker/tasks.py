@@ -16,13 +16,22 @@ def _generate_kedb_sync(max_articles: int, keyword: str | None) -> dict[str, Any
 
     generator = KedbGeneratorAgent()
     outcome = generator.generate(max_articles=max_articles, keyword=keyword)
+    diagnostics = {
+        "generation": dict(generator.generation_diagnostics),
+        "usage": dict(generator.usage_stats),
+    }
     if outcome.status == KedbGenerationStatus.FAILED:
         message = outcome.describe_failure()
         if message is None:
             raise RuntimeError("KEDB generation failed without an error")
         raise RuntimeError(message) from outcome.error
     if outcome.status == KedbGenerationStatus.EMPTY:
-        return {"generated": 0, "articulos": [], "status": outcome.status.value}
+        return {
+            "generated": 0,
+            "articulos": [],
+            "status": outcome.status.value,
+            **diagnostics,
+        }
 
     if outcome.status == KedbGenerationStatus.FALLBACK:
         logger.warning(
@@ -34,6 +43,7 @@ def _generate_kedb_sync(max_articles: int, keyword: str | None) -> dict[str, Any
         "generated": len(outcome.articles),
         "articulos": [a.model_dump(mode="json") for a in outcome.articles],
         "status": outcome.status.value,
+        **diagnostics,
     }
     if outcome.status == KedbGenerationStatus.FALLBACK:
         result["fallback"] = "demo_fixture"

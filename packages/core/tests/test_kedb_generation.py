@@ -19,7 +19,7 @@ def test_generator_owns_primary_selection_and_fallback_policy():
     assert calls == ["kyocera"]
 
 
-def test_generator_uses_all_generation_and_falls_back_when_empty():
+def test_generator_does_not_use_demo_fallback_by_default():
     from pi_core.agents.kedb_generator.agent import KedbGeneratorAgent
 
     generator = object.__new__(KedbGeneratorAgent)
@@ -29,8 +29,8 @@ def test_generator_uses_all_generation_and_falls_back_when_empty():
 
     outcome = generator.generate(max_articles=7)
 
-    assert outcome.status == KedbGenerationStatus.FALLBACK
-    assert outcome.articles == ["fallback"]
+    assert outcome.status == KedbGenerationStatus.EMPTY
+    assert outcome.articles == []
     assert calls == [7]
 
 

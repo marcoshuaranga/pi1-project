@@ -1,15 +1,18 @@
-"""C6 — KEDB generator (HDBSCAN + LLM synthesis)."""
+"""C6 — KEDB generator (normalized-title families + LLM synthesis)."""
 
 from __future__ import annotations
 
 import logging
 import random
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
+from typing import Any
 
 import hdbscan
 import numpy as np
 
 from pi_core.config import Settings, get_settings
+from pi_core.normalization import normalize_ticket_title
 from pi_core.schemas import KedbArticulo, KedbEstado
 from pi_core.services.kedb_generation import KedbGenerationOutcome, KedbGenerationPolicy
 from pi_core.services.llm import extract_json, get_chat_model
@@ -30,6 +33,7 @@ _DEFAULT_KEYWORDS = (
     "impresora",
 )
 
+
 class KedbGeneratorAgent:
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or get_settings()
@@ -37,7 +41,19 @@ class KedbGeneratorAgent:
         self.store = KedbStore(self.settings)
         self.llm = get_chat_model(self.settings)
         self.fetch_batch = max(16, int(self.settings.kedb_cluster_fetch_batch))
-        self.max_samples = max(100, int(self.settings.kedb_cluster_max_samples))
+        self.max_samples = max(0, int(self.settings.kedb_cluster_max_samples))
+        self.min_cluster_size = max(2, int(self.settings.kedb_cluster_min_size))
+        self.generation_sample_size = max(0, int(self.settings.kedb_generation_sample_size))
+        self.hdbscan_diagnostics: dict[str, Any] = {}
+        self.generation_diagnostics: dict[str, Any] = {}
+        self.usage_stats: dict[str, Any] = {
+            "llm_calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "token_usage_calls": 0,
+            "token_usage_missing_calls": 0,
+            "model": None,
+        }
 
     def _get_all_ids(self) -> list[str]:
         """Fetch ids in pages — never request embeddings in bulk."""
@@ -88,7 +104,8 @@ class KedbGeneratorAgent:
             got_ids = list(chunk.get("ids") or [])
             metas = list(chunk.get("metadatas") or [])
             if include_embeddings:
-                embeds = list(chunk.get("embeddings") or [])
+                raw_embeddings = chunk.get("embeddings")
+                embeds = [] if raw_embeddings is None else list(raw_embeddings)
                 if len(embeds) != len(got_ids):
                     logger.warning(
                         "Lote embeddings incompleto (%s vs %s); se omite lote",
@@ -105,30 +122,60 @@ class KedbGeneratorAgent:
             return out_ids, out_metas, out_embeds
         return out_ids, out_metas, None
 
-    def cluster_tickets(self, min_cluster_size: int = 5) -> list[dict]:
-        """HU08a — HDBSCAN on a sampled subset of ticket embeddings (batched fetch)."""
+    def cluster_tickets(
+        self,
+        min_cluster_size: int | None = None,
+        sample_size: int | None = None,
+    ) -> list[dict]:
+        """Run legacy HDBSCAN with deterministic sampling and report its diagnostics."""
+        min_cluster_size = max(2, min_cluster_size or self.min_cluster_size)
+        sample_size = self.max_samples if sample_size is None else max(0, sample_size)
         all_ids = self._get_all_ids()
         if not all_ids:
+            self.hdbscan_diagnostics = {
+                "status": "no_tickets",
+                "tickets_disponibles": 0,
+                "tickets_muestreados": 0,
+                "grupos_formados": 0,
+                "tickets_ruido": 0,
+                "proporcion_ruido": None,
+                "min_cluster_size": min_cluster_size,
+                "max_samples": sample_size,
+            }
             return []
 
         rng = random.Random(self.settings.random_seed)
-        if len(all_ids) > self.max_samples:
-            sample_ids = rng.sample(all_ids, self.max_samples)
-            logger.info(
-                "HDBSCAN sample: %s/%s tickets (batch=%s)",
-                len(sample_ids),
-                len(all_ids),
-                self.fetch_batch,
-            )
+        if sample_size and len(all_ids) > sample_size:
+            sample_ids = rng.sample(all_ids, sample_size)
         else:
             sample_ids = all_ids
 
         ids, metas, embeds = self._get_rows(sample_ids, include_embeddings=True)
-        if not ids or not embeds:
+        if len(ids) == 0 or embeds is None or len(embeds) == 0:
+            self.hdbscan_diagnostics = {
+                "status": "no_embeddings",
+                "tickets_disponibles": len(all_ids),
+                "tickets_muestreados": len(ids),
+                "grupos_formados": 0,
+                "tickets_ruido": None,
+                "proporcion_ruido": None,
+                "min_cluster_size": min_cluster_size,
+                "max_samples": sample_size,
+            }
             return []
 
         embeddings = np.asarray(embeds, dtype=np.float32)
         if embeddings.ndim != 2 or embeddings.shape[0] < min_cluster_size:
+            self.hdbscan_diagnostics = {
+                "status": "insufficient_embeddings",
+                "tickets_disponibles": len(all_ids),
+                "tickets_muestreados": len(ids),
+                "grupos_formados": 0,
+                "tickets_ruido": None,
+                "proporcion_ruido": None,
+                "min_cluster_size": min_cluster_size,
+                "max_samples": sample_size,
+            }
             return []
 
         clusterer = hdbscan.HDBSCAN(
@@ -136,25 +183,141 @@ class KedbGeneratorAgent:
             metric="euclidean",
             cluster_selection_method="eom",
         )
-        labels = clusterer.fit_predict(embeddings)
+        try:
+            labels = clusterer.fit_predict(embeddings)
+        except Exception as exc:
+            self.hdbscan_diagnostics = {
+                "status": "failed",
+                "tickets_disponibles": len(all_ids),
+                "tickets_muestreados": len(ids),
+                "grupos_formados": None,
+                "tickets_ruido": None,
+                "proporcion_ruido": None,
+                "min_cluster_size": min_cluster_size,
+                "max_samples": sample_size,
+                "error": type(exc).__name__,
+            }
+            raise
 
         clusters: dict[int, list[dict]] = {}
+        noise_count = 0
         for tid, label, meta in zip(ids, labels, metas, strict=False):
             if label < 0:
+                noise_count += 1
                 continue
             clusters.setdefault(int(label), []).append({"ticket_id": tid, **meta})
 
-        return [
+        result = [
             {"cluster_id": cid, "tickets": tickets, "size": len(tickets)}
             for cid, tickets in clusters.items()
             if len(tickets) >= min_cluster_size
         ]
+        self.hdbscan_diagnostics = {
+            "status": "completed",
+            "tickets_disponibles": len(all_ids),
+            "tickets_muestreados": len(ids),
+            "grupos_formados": len(result),
+            "tickets_ruido": noise_count,
+            "proporcion_ruido": noise_count / len(ids) if ids else None,
+            "min_cluster_size": min_cluster_size,
+            "max_samples": sample_size,
+            "cluster_sizes": sorted((cluster["size"] for cluster in result), reverse=True),
+        }
+        logger.info(
+            "HDBSCAN diagnostics: sampled=%s/%s groups=%s noise=%s (%.2f%%)",
+            len(ids),
+            len(all_ids),
+            len(result),
+            noise_count,
+            100 * noise_count / len(ids),
+        )
+        return result
+
+    @staticmethod
+    def _majority_category(tickets: list[dict]) -> str:
+        categories = [
+            str(ticket.get("categoria") or "").strip()
+            for ticket in tickets
+            if str(ticket.get("categoria") or "").strip()
+        ]
+        if not categories:
+            return "General"
+        counts = Counter(categories)
+        return min(counts, key=lambda category: (-counts[category], category.casefold()))
+
+    def cluster_title_families(
+        self,
+        min_cluster_size: int | None = None,
+        sample_size: int | None = None,
+    ) -> list[dict]:
+        """Group tickets by normalized title; 0 sample size means the full collection."""
+        min_cluster_size = max(2, min_cluster_size or self.min_cluster_size)
+        sample_size = self.generation_sample_size if sample_size is None else max(0, sample_size)
+        all_ids = self._get_all_ids()
+        if sample_size and len(all_ids) > sample_size:
+            sample_ids = random.Random(self.settings.random_seed).sample(all_ids, sample_size)
+        else:
+            sample_ids = all_ids
+
+        ids, metas, _ = self._get_rows(sample_ids, include_embeddings=False)
+        groups: dict[str, list[dict]] = defaultdict(list)
+        for ticket_id, metadata in zip(ids, metas, strict=False):
+            title = normalize_ticket_title(metadata.get("titulo_anon") or metadata.get("titulo"))
+            if title:
+                groups[title].append({"ticket_id": ticket_id, **metadata})
+
+        clusters = [
+            {
+                "cluster_id": index,
+                "titulo_normalizado": title,
+                "tickets": tickets,
+                "size": len(tickets),
+                "categoria": self._majority_category(tickets),
+            }
+            for index, (title, tickets) in enumerate(
+                sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+            )
+            if len(tickets) >= min_cluster_size
+        ]
+        self.generation_diagnostics = {
+            "strategy": "normalized_title_families",
+            "tickets_disponibles": len(all_ids),
+            "tickets_muestreados": len(ids),
+            "familias_de_titulo": len(groups),
+            "grupos_elegibles": len(clusters),
+            "min_cluster_size": min_cluster_size,
+            "sample_size_configured": sample_size,
+            "sample_size_applied": sample_size > 0 and len(all_ids) > sample_size,
+        }
+        return clusters
+
+    def _record_llm_usage(self, response: Any) -> None:
+        response_metadata = getattr(response, "response_metadata", {}) or {}
+        usage = getattr(response, "usage_metadata", None)
+        if not isinstance(usage, dict):
+            usage = response_metadata.get("token_usage") or response_metadata.get("usage")
+        if isinstance(usage, dict):
+            input_tokens = usage.get("input_tokens", usage.get("prompt_tokens"))
+            output_tokens = usage.get("output_tokens", usage.get("completion_tokens"))
+            if isinstance(input_tokens, int) and isinstance(output_tokens, int):
+                self.usage_stats["input_tokens"] += input_tokens
+                self.usage_stats["output_tokens"] += output_tokens
+                self.usage_stats["token_usage_calls"] += 1
+            else:
+                self.usage_stats["token_usage_missing_calls"] += 1
+        else:
+            self.usage_stats["token_usage_missing_calls"] += 1
+        self.usage_stats["model"] = (
+            response_metadata.get("model_name")
+            or response_metadata.get("model")
+            or self.usage_stats["model"]
+        )
 
     def synthesize_article(self, cluster: dict) -> KedbArticulo:
         """HU08b — LLM synthesis for a cluster."""
         tickets = cluster["tickets"]
         ticket_ids = [t["ticket_id"] for t in tickets]
-        categoria = tickets[0].get("categoria", "General")
+        categoria = self._majority_category(tickets)
         samples = "\n\n".join(
             f"Ticket {t['ticket_id']}:\nTítulo: {t.get('titulo', '')}\nSolución: {t.get('solucion', '')}"
             for t in tickets[:20]
@@ -169,7 +332,9 @@ Tickets:
 
 Responde SOLO con JSON válido."""
 
+        self.usage_stats["llm_calls"] += 1
         response = self.llm.invoke(prompt)
+        self._record_llm_usage(response)
         content = extract_json(str(response.content))
 
         articulo = KedbArticulo(
@@ -229,7 +394,7 @@ Responde SOLO con JSON válido."""
         return self.synthesize_article(cluster)
 
     def generate(self, max_articles: int = 50, keyword: str | None = None) -> KedbGenerationOutcome:
-        """Run primary KEDB generation and the explicit demo fallback policy."""
+        """Run generation; keyword and demo fallbacks require explicit configuration."""
         if keyword:
 
             def primary():
@@ -239,59 +404,55 @@ Responde SOLO con JSON válido."""
             def primary():
                 return self.generate_all(max_articles=max_articles)
 
-        return KedbGenerationPolicy(primary, self.generate_demo_fixture).run()
+        settings = getattr(self, "settings", None)
+        fallback = (
+            self.generate_demo_fixture
+            if settings is not None and settings.kedb_demo_fallback_enabled
+            else None
+        )
+        return KedbGenerationPolicy(primary, fallback).run()
 
     def generate_all(self, max_articles: int = 50) -> list[KedbArticulo]:
-        """Sampled HDBSCAN is primary (ADR-0005); metadata keyword clusters are
-        only a cheap fallback when HDBSCAN doesn't fill max_articles."""
+        """Synthesize the largest eligible normalized-title families first."""
         articles: list[KedbArticulo] = []
-        seen_titles: set[str] = set()
+        self.generation_diagnostics = {}
+        clusters = self.cluster_title_families()
+        failures = 0
+        for cluster in clusters[: max(0, max_articles)]:
+            try:
+                articles.append(self.synthesize_article(cluster))
+            except Exception:
+                failures += 1
+                logger.exception(
+                    "Síntesis KEDB falló para familia=%s size=%s",
+                    cluster.get("titulo_normalizado"),
+                    cluster.get("size"),
+                )
 
-        def _add(art: KedbArticulo) -> None:
-            key = (art.titulo or "").strip().lower()
-            if key in seen_titles:
-                return
-            seen_titles.add(key)
-            articles.append(art)
-
-        # 1) Sampled HDBSCAN (primary — ADR-0005)
-        try:
-            clusters = self.cluster_tickets()
-            clusters.sort(key=lambda c: c["size"], reverse=True)
-            for cluster in clusters:
-                if len(articles) >= max_articles:
-                    break
+        if self.settings.kedb_keyword_fallback_enabled and len(articles) < max_articles:
+            keyword_clusters = sorted(
+                self._metadata_keyword_clusters(),
+                key=lambda cluster: (-cluster["size"], cluster.get("keyword", "")),
+            )
+            for cluster in keyword_clusters[: max(0, max_articles - len(articles))]:
                 try:
-                    _add(self.synthesize_article(cluster))
+                    articles.append(self.synthesize_article(cluster))
                 except Exception:
+                    failures += 1
                     logger.exception(
-                        "Síntesis KEDB falló para cluster size=%s",
+                        "Síntesis KEDB (keyword=%s) falló size=%s",
+                        cluster.get("keyword"),
                         cluster.get("size"),
                     )
-        except Exception:
-            logger.exception("HDBSCAN muestreado falló; se continúa con clustering por keyword")
 
-        # 2) Metadata-only keyword clusters if HDBSCAN didn't fill max_articles
-        # (cheap fallback; does not dump all embeddings)
-        if len(articles) < max_articles:
-            try:
-                meta_clusters = self._metadata_keyword_clusters()
-                meta_clusters.sort(key=lambda c: c["size"], reverse=True)
-                for cluster in meta_clusters:
-                    if len(articles) >= max_articles:
-                        break
-                    try:
-                        _add(self.synthesize_article(cluster))
-                    except Exception:
-                        logger.exception(
-                            "Síntesis KEDB (keyword=%s) falló size=%s",
-                            cluster.get("keyword"),
-                            cluster.get("size"),
-                        )
-            except Exception:
-                logger.exception("Clustering por keyword/metadata falló")
-
-        return articles[:max_articles]
+        self.generation_diagnostics.update(
+            {
+                "articulos_generados": len(articles),
+                "fallos_sintesis": failures,
+                "keyword_fallback_enabled": self.settings.kedb_keyword_fallback_enabled,
+            }
+        )
+        return articles
 
     def generate_demo_fixture(self) -> KedbArticulo:
         """Pre-built Kyocera article for demo (idempotent: one clean borrador)."""

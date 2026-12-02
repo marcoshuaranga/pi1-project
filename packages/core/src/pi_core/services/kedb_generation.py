@@ -23,6 +23,7 @@ class KedbGenerationOutcome:
     error: Exception | None = None
     primary_error: Exception | None = None
     fallback_error: Exception | None = None
+    fallback_attempted: bool = True
 
     def describe_failure(self) -> str | None:
         """Explain a FAILED outcome from its error/primary_error/fallback_error
@@ -31,6 +32,8 @@ class KedbGenerationOutcome:
         if self.error is None:
             return None
         if self.primary_error is not None:
+            if not self.fallback_attempted:
+                return f"KEDB generation failed; fallback disabled: primary={self.primary_error}"
             if self.fallback_error is None:
                 return (
                     "KEDB generation failed; fallback returned no article: "
@@ -49,7 +52,7 @@ class KedbGenerationPolicy:
     def __init__(
         self,
         primary: Callable[[], list[Article] | Article | None],
-        fallback: Callable[[], Article | None],
+        fallback: Callable[[], Article | None] | None,
     ):
         self.primary = primary
         self.fallback = fallback
@@ -66,6 +69,20 @@ class KedbGenerationPolicy:
         return self._fallback()
 
     def _fallback(self, primary_error: Exception | None = None) -> KedbGenerationOutcome:
+        if self.fallback is None:
+            if primary_error is not None:
+                return KedbGenerationOutcome(
+                    KedbGenerationStatus.FAILED,
+                    [],
+                    error=primary_error,
+                    primary_error=primary_error,
+                    fallback_attempted=False,
+                )
+            return KedbGenerationOutcome(
+                KedbGenerationStatus.EMPTY,
+                [],
+                fallback_attempted=False,
+            )
         try:
             article = self.fallback()
         except Exception as exc:

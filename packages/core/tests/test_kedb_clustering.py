@@ -38,7 +38,7 @@ class FakeCollection:
         if "metadatas" in include:
             out["metadatas"] = [self.metas[i] for i in sel]
         if "embeddings" in include:
-            out["embeddings"] = [self.embeds[i].tolist() for i in sel]
+            out["embeddings"] = self.embeds[sel]
         return out
 
 
@@ -61,6 +61,76 @@ def test_cluster_tickets_uses_sample_and_finds_clusters(monkeypatch):
     clusters = gen.cluster_tickets(min_cluster_size=5)
     assert len(clusters) >= 1
     assert all(c["size"] >= 5 for c in clusters)
+    assert gen.hdbscan_diagnostics["tickets_muestreados"] == 80
+    assert gen.hdbscan_diagnostics["status"] == "completed"
+    assert 0 <= gen.hdbscan_diagnostics["proporcion_ruido"] <= 1
+
+
+def test_normalized_title_families_keep_only_group_sources_and_use_majority_category(
+    monkeypatch,
+):
+    from pi_core.agents.kedb_generator import agent as kedb_mod
+
+    fake = FakeCollection(13)
+    for i in range(13):
+        if i < 8:
+            fake.metas[i]["titulo"] = "  COrreó\tno llega " if i % 2 else "correo no llega"
+            fake.metas[i]["categoria"] = "Correo" if i < 6 else "Otros"
+        else:
+            fake.metas[i]["titulo"] = "Impresora sin acceso"
+            fake.metas[i]["categoria"] = "Hardware"
+
+    class FakeStore:
+        def create(self, articulo):
+            return articulo
+
+    class FakeResponse:
+        content = (
+            '{"titulo":"Falla de correo","sintoma":"No llega","causa":"Pendiente",'
+            '"solucion":"Verificar","aplicable_a":"MTC"}'
+        )
+        usage_metadata = {"input_tokens": 11, "output_tokens": 7}
+        response_metadata = {"model_name": "test-model"}
+
+    class FakeLLM:
+        def invoke(self, prompt):
+            return FakeResponse()
+
+    settings = kedb_mod.Settings(
+        kedb_cluster_fetch_batch=16,
+        kedb_cluster_min_size=5,
+        kedb_generation_sample_size=0,
+    )
+    monkeypatch.setattr(kedb_mod, "get_tickets_collection", lambda settings=None: fake)
+    monkeypatch.setattr(kedb_mod, "KedbStore", lambda settings=None: FakeStore())
+    monkeypatch.setattr(kedb_mod, "get_chat_model", lambda settings=None: FakeLLM())
+
+    gen = kedb_mod.KedbGeneratorAgent(settings)
+    clusters = gen.cluster_title_families()
+
+    assert [cluster["size"] for cluster in clusters] == [8, 5]
+    email_cluster = clusters[0]
+    assert email_cluster["titulo_normalizado"] == "correo no llega"
+    assert email_cluster["categoria"] == "Correo"
+    assert {ticket["ticket_id"] for ticket in email_cluster["tickets"]} == set(fake.ids[:8])
+
+    article = gen.synthesize_article(email_cluster)
+
+    assert article.categoria == "Correo"
+    assert set(article.tickets_fuente) == set(fake.ids[:8])
+    assert gen.usage_stats == {
+        "llm_calls": 1,
+        "input_tokens": 11,
+        "output_tokens": 7,
+        "token_usage_calls": 1,
+        "token_usage_missing_calls": 0,
+        "model": "test-model",
+    }
+
+    gen.cluster_title_families(min_cluster_size=2, sample_size=7)
+    assert gen.generation_diagnostics["tickets_muestreados"] == 7
+    assert gen.generation_diagnostics["min_cluster_size"] == 2
+    assert gen.generation_diagnostics["sample_size_applied"] is True
 
 
 def test_metadata_keyword_clusters_no_embeddings(monkeypatch):

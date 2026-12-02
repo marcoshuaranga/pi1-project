@@ -17,6 +17,12 @@ import {
 import { useJobRun } from "../useJobRun";
 
 const MIN_BUSQUEDA = 2; // HU16 CA3: debe coincidir con `min_length` de GET /kedb/buscar
+const formatIe3Porcentaje = (valor: number) =>
+  new Intl.NumberFormat("es-PE", {
+    style: "percent",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(valor);
 
 export default function DashboardPage() {
   const tableroOn = useFeature("e05_tablero_coordinador"); // HU15
@@ -324,7 +330,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 <strong className="text-2xl text-primary">
-                  {typeof ie3?.valor === "number" ? formatPorcentaje(ie3.valor) : "Sin datos"}
+                  {typeof ie3?.valor === "number" ? formatIe3Porcentaje(ie3.valor) : "Sin datos"}
                 </strong>
                 <span>
                   Validados: {String(ie3?.numerador ?? 0)} / {String(ie3?.denominador ?? 0)}
@@ -332,7 +338,7 @@ export default function DashboardPage() {
                 <span>
                   Validados + borradores:{" "}
                   {typeof ie3Borradores?.valor === "number"
-                    ? `${formatPorcentaje(ie3Borradores.valor)} (${String(ie3Borradores.numerador)} / ${String(ie3Borradores.denominador)})`
+                    ? `${formatIe3Porcentaje(ie3Borradores.valor)} (${String(ie3Borradores.numerador)} / ${String(ie3Borradores.denominador)})`
                     : "Sin datos"}
                 </span>
               </div>

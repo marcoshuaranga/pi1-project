@@ -36,9 +36,14 @@ class Settings(BaseSettings):
     )
     llm_model: str = "gpt-4o-mini"
     batch_size: int = 100
-    # KEDB clustering: never dump the full embedding matrix in one Chroma get
+    # Legacy HDBSCAN diagnostic sampling; 0 means use all ticket embeddings.
     kedb_cluster_max_samples: int = 800
     kedb_cluster_fetch_batch: int = 64
+    kedb_cluster_min_size: int = 5
+    # Normalized-title generation uses all tickets by default; 0 disables sampling.
+    kedb_generation_sample_size: int = 0
+    kedb_keyword_fallback_enabled: bool = False
+    kedb_demo_fallback_enabled: bool = False
     random_seed: int = 42
     # HU02: confianza del Clasificador estrictamente por debajo de este umbral se resalta en la UI.
     umbral_confianza_baja: float = 0.6

@@ -2,7 +2,6 @@
 
 import contextlib
 import json
-import unicodedata
 from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -13,24 +12,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from pi_api.deps import get_kedb_store as get_store
 from pi_api.deps import require_feature
 from pi_core.config import get_settings
+from pi_core.normalization import normalize_ticket_title
 from pi_core.schemas import MetricasEvaluacion
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
 
 _NORMALIZACION_IE3 = (
-    "titulo_anon: convertir con str.lower(); descomponer Unicode en NFD y eliminar "
-    "marcas combinantes (incluidas las tildes); recortar extremos y colapsar cada "
-    "secuencia de espacios en blanco a un espacio."
+    "Usar titulo_anon (o titulo si falta); aplicar str.lower(), Unicode NFD y "
+    "eliminar caracteres de categoria Mn; luego ' '.join(texto.split()) recorta "
+    "extremos y colapsa cada secuencia de espacios en blanco a un espacio ASCII."
 )
-
-
-def _normalizar_titulo(titulo: str | None) -> str:
-    """Normaliza títulos: minúsculas, sin marcas diacríticas y espacios redundantes."""
-    descompuesto = unicodedata.normalize("NFD", (titulo or "").lower())
-    sin_marcas = "".join(
-        caracter for caracter in descompuesto if unicodedata.category(caracter) != "Mn"
-    )
-    return " ".join(sin_marcas.split())
 
 
 def _calcular_ie3(
@@ -48,16 +39,14 @@ def _calcular_ie3(
 
     for ticket in universo:
         ticket_id = str(ticket.get("ticket_id") or "")
-        titulo = _normalizar_titulo(ticket.get("titulo_anon") or ticket.get("titulo"))
+        titulo = normalize_ticket_title(ticket.get("titulo_anon") or ticket.get("titulo"))
         fecha_raw = ticket.get("fecha_apertura")
         if ticket_id and titulo:
             id_a_titulo[ticket_id] = titulo
         if not ticket_id or not titulo or not fecha_raw:
             continue
         fecha = datetime.fromisoformat(str(fecha_raw).replace("Z", "+00:00"))
-        fecha = (
-            fecha.replace(tzinfo=UTC) if fecha.tzinfo is None else fecha.astimezone(UTC)
-        )
+        fecha = fecha.replace(tzinfo=UTC) if fecha.tzinfo is None else fecha.astimezone(UTC)
         registros.append((ticket_id, titulo, fecha))
         if titulo not in primera_apertura or fecha < primera_apertura[titulo]:
             primera_apertura[titulo] = fecha

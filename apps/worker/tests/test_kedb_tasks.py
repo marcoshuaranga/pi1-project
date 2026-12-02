@@ -20,6 +20,15 @@ class FakeGenerator:
         outcome: KedbGenerationOutcome,
     ):
         self.outcome = outcome
+        self.generation_diagnostics = {}
+        self.usage_stats = {
+            "llm_calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "token_usage_calls": 0,
+            "token_usage_missing_calls": 0,
+            "model": None,
+        }
 
     def generate(self, max_articles, keyword):
         return self.outcome
@@ -39,6 +48,15 @@ def test_task_marks_generated_result(monkeypatch):
         "generated": 1,
         "articulos": [{"articulo_id": "generated"}],
         "status": "generated",
+        "generation": {},
+        "usage": {
+            "llm_calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "token_usage_calls": 0,
+            "token_usage_missing_calls": 0,
+            "model": None,
+        },
     }
 
 
