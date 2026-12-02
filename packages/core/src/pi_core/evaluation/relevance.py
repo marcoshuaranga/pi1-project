@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
 from sklearn.metrics import cohen_kappa_score
 
@@ -44,13 +45,21 @@ class _Retriever(Protocol):
 
 
 def build_relevance_pool(
-    processed: Path, rag: _Retriever, n: int = 30, k: int = 5, seed: int = 42
+    processed: Path, rag: _Retriever, n: int = 30, k: int = 5, seed: int = 42, n_expertos: int = 2
 ) -> list[dict[str, Any]]:
-    """Recupera las k soluciones por ticket (sin el propio ticket) y escribe pool + planillas."""
+    """Recupera las k soluciones por ticket (sin el propio ticket) y escribe pool + planillas.
+
+    Solo usa tickets del split `eval` del golden set. Con `n_expertos=1` no se genera la planilla
+    del experto 2 (y `score_relevance` calcula las métricas con el experto 1 solo).
+    """
     golden = json.loads((processed / GOLDEN_FILE).read_text(encoding="utf-8"))
     evals = {t["ticket_id"]: t for t in json.loads((processed / "tickets_eval.json").read_text(encoding="utf-8"))}
 
-    elegibles = [e for e in golden if e["categoria_gold"] and e["categoria_gold"] != FUERA_TOP9]
+    elegibles = [
+        e
+        for e in golden
+        if e["categoria_gold"] and e["categoria_gold"] != FUERA_TOP9 and e.get("split", "eval") == "eval"
+    ]
     # Primero los de doble anotación: los mismos que ya conocen los dos expertos.
     elegibles.sort(key=lambda e: (not e["doble_anotacion"], e["ticket_id"]))
 
@@ -89,7 +98,8 @@ def build_relevance_pool(
     ann_dir = processed / ANNOTATION_DIR
     ann_dir.mkdir(parents=True, exist_ok=True)
     _workbook(items, shuffle_seed=seed).save(ann_dir / EXPERT1_FILE)
-    _workbook(items, shuffle_seed=seed + 1).save(ann_dir / EXPERT2_FILE)
+    if n_expertos >= 2:
+        _workbook(items, shuffle_seed=seed + 1).save(ann_dir / EXPERT2_FILE)
     return items
 
 
@@ -122,6 +132,9 @@ def _workbook(items: list[dict[str, Any]], shuffle_seed: int) -> Workbook:
     for col, w in zip("ABCDEF", (14, 45, 55, 40, 70, 16), strict=True):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A2"
+    for row in ws.iter_rows(min_row=2, max_col=5):
+        for c in row:
+            c.alignment = Alignment(wrap_text=True, vertical="top")  # las soluciones largas se leen completas
     return wb
 
 
@@ -158,7 +171,7 @@ def _metricas(items: list[dict[str, Any]], util: dict[str, bool]) -> dict[str, f
 
 
 def score_relevance(processed: Path) -> dict[str, Any]:
-    """Lee las 2 planillas llenas y calcula Recall@5 / Precisión@5 por experto y conservador."""
+    """Lee las planillas llenas (1 o 2 expertos) y calcula Recall@5 / Precisión@5 por experto y conservador."""
     pool_path = processed / POOL_FILE
     if not pool_path.exists():
         raise FileNotFoundError(f"No se encontró {pool_path}; corre `sample` primero")
@@ -166,28 +179,48 @@ def score_relevance(processed: Path) -> dict[str, Any]:
     esperados = {c["item_id"] for it in items for c in it["candidatas"]}
 
     ann = processed / ANNOTATION_DIR
-    j1, j2 = _read_judgments(ann / EXPERT1_FILE), _read_judgments(ann / EXPERT2_FILE)
+    j1 = _read_judgments(ann / EXPERT1_FILE)
+    # Un solo experto basta para esta etapa: sin planilla del experto 2 no hay Kappa ni criterio "ambos".
+    j2 = _read_judgments(ann / EXPERT2_FILE) if (ann / EXPERT2_FILE).exists() else None
     for nombre, j in (("Experto 1", j1), ("Experto 2", j2)):
+        if j is None:
+            continue
         faltan = sorted(esperados - j.keys())
         if faltan:
             raise ValueError(f"{nombre}: faltan {len(faltan)} juicios sin responder: {faltan[:5]}")
 
     ids = sorted(esperados)
-    kappa = cohen_kappa_score([j1[i] for i in ids], [j2[i] for i in ids]) if len(set(j1.values()) | set(j2.values())) > 1 else None
-    ambos = {i: j1[i] and j2[i] for i in ids}  # criterio conservador: útil solo si ambos dicen Sí
-    cualquiera = {i: j1[i] or j2[i] for i in ids}
-
-    result = {
-        "n_tickets": len(items),
-        "n_juicios": len(ids),
-        "recall_at_5_experto": _metricas(items, ambos)["recall_at_5"],
-        "precision_at_5_experto": _metricas(items, ambos)["precision_at_5"],
-        "recall_at_5_experto_laxo": _metricas(items, cualquiera)["recall_at_5"],
-        "por_experto": {"experto1": _metricas(items, j1), "experto2": _metricas(items, j2)},
-        "kappa_relevancia": round(kappa, 4) if kappa is not None else None,
-        "acuerdo_relevancia": round(sum(j1[i] == j2[i] for i in ids) / len(ids), 4),
-        "criterio": "util = ambos expertos responden Sí (recall_at_5_experto_laxo: al menos uno)",
-        "fecha_calculo": datetime.now(UTC).isoformat(),
-    }
+    if j2 is None:
+        m1 = _metricas(items, j1)
+        result = {
+            "n_tickets": len(items),
+            "n_juicios": len(ids),
+            "n_expertos": 1,
+            "recall_at_5_experto": m1["recall_at_5"],
+            "precision_at_5_experto": m1["precision_at_5"],
+            "recall_at_5_experto_laxo": m1["recall_at_5"],
+            "por_experto": {"experto1": m1},
+            "kappa_relevancia": None,
+            "acuerdo_relevancia": None,
+            "criterio": "util = el experto 1 responde Sí (un solo experto: sin Kappa ni acuerdo)",
+            "fecha_calculo": datetime.now(UTC).isoformat(),
+        }
+    else:
+        kappa = cohen_kappa_score([j1[i] for i in ids], [j2[i] for i in ids]) if len(set(j1.values()) | set(j2.values())) > 1 else None
+        ambos = {i: j1[i] and j2[i] for i in ids}  # criterio conservador: útil solo si ambos dicen Sí
+        cualquiera = {i: j1[i] or j2[i] for i in ids}
+        result = {
+            "n_tickets": len(items),
+            "n_juicios": len(ids),
+            "n_expertos": 2,
+            "recall_at_5_experto": _metricas(items, ambos)["recall_at_5"],
+            "precision_at_5_experto": _metricas(items, ambos)["precision_at_5"],
+            "recall_at_5_experto_laxo": _metricas(items, cualquiera)["recall_at_5"],
+            "por_experto": {"experto1": _metricas(items, j1), "experto2": _metricas(items, j2)},
+            "kappa_relevancia": round(kappa, 4) if kappa is not None else None,
+            "acuerdo_relevancia": round(sum(j1[i] == j2[i] for i in ids) / len(ids), 4),
+            "criterio": "util = ambos expertos responden Sí (recall_at_5_experto_laxo: al menos uno)",
+            "fecha_calculo": datetime.now(UTC).isoformat(),
+        }
     (processed / RESULTS_FILE).write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     return result

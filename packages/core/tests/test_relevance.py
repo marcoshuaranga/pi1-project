@@ -120,3 +120,39 @@ def test_golden_evaluation_incluye_recall_experto_si_existe(tmp_path):
         "recall_at_5_experto_n": 30,
         "kappa_relevancia": 0.6,
     }
+
+
+def test_un_solo_experto_no_genera_planilla_2_y_se_califica_sin_kappa(tmp_path):
+    _setup(tmp_path)
+    build_relevance_pool(tmp_path, FakeRag(), n=3, k=5, n_expertos=1)
+    ann = tmp_path / ANNOTATION_DIR
+    assert (ann / EXPERT1_FILE).exists() and not (ann / EXPERT2_FILE).exists()
+
+    _fill(ann / EXPERT1_FILE, lambda i: "Sí" if i == "T0#1" else "No")
+    r = score_relevance(tmp_path)
+
+    assert r["n_expertos"] == 1 and r["kappa_relevancia"] is None
+    assert r["recall_at_5_experto"] == pytest.approx(1 / 3, abs=1e-4)
+    assert set(r["por_experto"]) == {"experto1"}
+
+
+def test_pool_solo_usa_split_eval_y_no_trunca_soluciones_largas(tmp_path):
+    _setup(tmp_path)
+    golden = json.loads((tmp_path / "golden_set_sample.json").read_text(encoding="utf-8"))
+    golden[0]["split"] = "holdout"
+    (tmp_path / "golden_set_sample.json").write_text(json.dumps(golden), encoding="utf-8")
+
+    larga = "x" * 1200  # bajo _TEXT_MAX: debe llegar completa a la planilla
+
+    class LongRag(FakeRag):
+        def retrieve(self, texto, categoria=None, excluir_ids=None):
+            res = super().retrieve(texto, categoria, excluir_ids)
+            res[0].solucion = larga
+            return res
+
+    items = build_relevance_pool(tmp_path, LongRag(), n=3, k=5, n_expertos=1)
+
+    assert "T0" not in [i["ticket_id"] for i in items]
+    assert any(c["solucion"] == larga for i in items for c in i["candidatas"])
+    ws = load_workbook(tmp_path / ANNOTATION_DIR / EXPERT1_FILE)["relevancia"]
+    assert any(r[4] == larga for r in ws.iter_rows(min_row=2, values_only=True))

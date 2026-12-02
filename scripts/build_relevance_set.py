@@ -32,11 +32,11 @@ def cmd_sample(args: argparse.Namespace) -> None:
     settings = get_settings()
     processed = Path(settings.data_processed_path)
     seed = args.seed if args.seed is not None else settings.random_seed
-    items = build_relevance_pool(processed, RAGAgent(), n=args.n, seed=seed)
+    items = build_relevance_pool(processed, RAGAgent(), n=args.n, seed=seed, n_expertos=args.expertos)
     print(f"Pool: {processed / POOL_FILE} ({len(items)} tickets x 5 soluciones = {len(items) * 5} juicios por experto)")
-    for f in (EXPERT1_FILE, EXPERT2_FILE):
+    for f in (EXPERT1_FILE, EXPERT2_FILE)[: args.expertos]:
         print(f"  {processed / ANNOTATION_DIR / f}")
-    print("Cuando ambas estén llenas: uv run python scripts/build_relevance_set.py score")
+    print("Cuando estén llenas: uv run python scripts/build_relevance_set.py score")
 
 
 def cmd_score(_args: argparse.Namespace) -> None:
@@ -52,6 +52,7 @@ def main() -> None:
     p = sub.add_parser("sample", help="Recuperar soluciones y generar las planillas de relevancia")
     p.add_argument("--n", type=int, default=30)
     p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--expertos", type=int, choices=(1, 2), default=1, help="Planillas a generar (1: basta para esta etapa)")
     p.set_defaults(func=cmd_sample)
     sub.add_parser("score", help="Leer planillas llenas y calcular Recall@5 experto").set_defaults(func=cmd_score)
     args = parser.parse_args()
