@@ -45,8 +45,9 @@ def _setup(tmp_path, n_tickets=4):
 def _fill(path, decide):
     wb = load_workbook(path)
     ws = wb["relevancia"]
+    util = [c.value for c in ws[1]].index("util (Sí / No / No se puede juzgar)")
     for row in ws.iter_rows(min_row=2):
-        row[5].value = decide(row[0].value)
+        row[util].value = decide(row[0].value)
     wb.save(path)
 
 
@@ -155,4 +156,63 @@ def test_pool_solo_usa_split_eval_y_no_trunca_soluciones_largas(tmp_path):
     assert "T0" not in [i["ticket_id"] for i in items]
     assert any(c["solucion"] == larga for i in items for c in i["candidatas"])
     ws = load_workbook(tmp_path / ANNOTATION_DIR / EXPERT1_FILE)["relevancia"]
-    assert any(r[4] == larga for r in ws.iter_rows(min_row=2, values_only=True))
+    assert any(r[5] == larga for r in ws.iter_rows(min_row=2, values_only=True))
+
+
+def test_planilla_muestra_tipo_y_ofrece_tres_opciones_de_util(tmp_path):
+    _setup(tmp_path)
+
+    class MixtoRag(FakeRag):
+        def retrieve(self, texto, categoria=None, excluir_ids=None, solucion_origen=None):
+            res = super().retrieve(texto, categoria, excluir_ids)
+            res[0].tipo = "kedb"
+            res[0].solucion = "Texto validado del artículo"
+            return res
+
+    build_relevance_pool(tmp_path, MixtoRag(), n=2, k=5, n_expertos=1)
+    wb = load_workbook(tmp_path / ANNOTATION_DIR / EXPERT1_FILE)
+    ws = wb["relevancia"]
+    header = [c.value for c in ws[1]]
+
+    tipo = header.index("tipo")
+    texto = header.index("solución sugerida: texto")
+    filas = list(ws.iter_rows(min_row=2, values_only=True))
+    assert {f[tipo] for f in filas} == {"Artículo KEDB", "Ticket histórico"}
+    # El experto juzga la solución recuperada tal como está (texto validado en los artículos KEDB).
+    assert all(f[texto] == "Texto validado del artículo" for f in filas if f[tipo] == "Artículo KEDB")
+    assert [r[0] for r in wb["opciones"].iter_rows(values_only=True)] == [
+        ("Sí",)[0], "No", "No se puede juzgar",
+    ]
+    assert header[-1] == "util (Sí / No / No se puede juzgar)"
+
+
+def test_no_se_puede_juzgar_se_reporta_aparte_y_no_cuenta_como_acierto(tmp_path):
+    _setup(tmp_path)
+    build_relevance_pool(tmp_path, FakeRag(), n=3, k=5, n_expertos=1)
+    ann = tmp_path / ANNOTATION_DIR
+
+    def decide(i):
+        if i == "T0#1":
+            return "Sí"
+        return "No se puede juzgar" if i.startswith("T1#") else "No"
+
+    _fill(ann / EXPERT1_FILE, decide)
+    r = score_relevance(tmp_path)
+
+    assert r["recall_at_5_experto"] == pytest.approx(1 / 3, abs=1e-4)  # T1 no suma aunque no se pudo juzgar
+    assert r["precision_at_5_experto"] == pytest.approx(1 / 15, abs=1e-4)
+    assert r["no_se_puede_juzgar"]["experto1"] == {"n": 5, "proporcion": pytest.approx(5 / 15, abs=1e-4)}
+
+
+def test_no_se_puede_juzgar_con_dos_expertos_no_cuenta_como_acierto(tmp_path):
+    _setup(tmp_path)
+    build_relevance_pool(tmp_path, FakeRag(), n=3, k=5)
+    ann = tmp_path / ANNOTATION_DIR
+    _fill(ann / EXPERT1_FILE, lambda i: "Sí" if i == "T0#1" else "No")
+    _fill(ann / EXPERT2_FILE, lambda i: "No se puede juzgar" if i == "T0#1" else "No")
+
+    r = score_relevance(tmp_path)
+
+    assert r["recall_at_5_experto"] == 0 and r["recall_at_5_experto_laxo"] == pytest.approx(1 / 3, abs=1e-4)
+    assert r["no_se_puede_juzgar"]["experto2"]["n"] == 1
+    assert r["acuerdo_relevancia"] == pytest.approx(14 / 15, abs=1e-4)

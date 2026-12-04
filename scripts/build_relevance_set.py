@@ -44,6 +44,7 @@ def cmd_score(_args: argparse.Namespace) -> None:
     print(f"Recall@5 experto (ambos Sí): {result['recall_at_5_experto']}  laxo (alguno Sí): {result['recall_at_5_experto_laxo']}")
     print(f"Precisión@5 experto: {result['precision_at_5_experto']}  Kappa relevancia: {result['kappa_relevancia']}")
     print(f"Por experto: {result['por_experto']}")
+    print(f"«No se puede juzgar» (aparte; no cuenta como acierto): {result['no_se_puede_juzgar']}")
 
 
 def main() -> None:
