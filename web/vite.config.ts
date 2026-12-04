@@ -8,6 +8,7 @@ const proxyTarget = process.env.VITE_PROXY_TARGET ?? "http://localhost:8000";
 export default defineConfig({
   plugins: [react()],
   server: {
+    allowedHosts: [".ngrok-free.dev"],
     host: true,
     port: 5173,
     proxy: {
