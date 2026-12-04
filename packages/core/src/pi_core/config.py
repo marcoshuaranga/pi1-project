@@ -1,7 +1,9 @@
 """Application configuration."""
 
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -42,6 +44,9 @@ class Settings(BaseSettings):
     kedb_cluster_min_size: int = 5
     # Normalized-title generation uses all tickets by default; 0 disables sampling.
     kedb_generation_sample_size: int = 0
+    kedb_clustering_method: Literal["semantic", "exact"] = "semantic"
+    kedb_semantic_linkage: Literal["average", "complete"] = "average"
+    kedb_semantic_distance_threshold: float = Field(default=0.3, gt=0, le=2)
     kedb_keyword_fallback_enabled: bool = False
     kedb_demo_fallback_enabled: bool = False
     random_seed: int = 42

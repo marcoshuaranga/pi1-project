@@ -19,6 +19,7 @@ def _generate_kedb_sync(max_articles: int, keyword: str | None) -> dict[str, Any
     diagnostics = {
         "generation": dict(generator.generation_diagnostics),
         "usage": dict(generator.usage_stats),
+        "embedding_usage": dict(generator.embedding_usage_stats),
     }
     if outcome.status == KedbGenerationStatus.FAILED:
         message = outcome.describe_failure()

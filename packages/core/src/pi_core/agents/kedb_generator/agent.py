@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import random
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import hdbscan
 import numpy as np
+from sklearn.cluster import AgglomerativeClustering
 
 from pi_core.config import Settings, get_settings
 from pi_core.normalization import normalize_ticket_title
 from pi_core.schemas import KedbArticulo, KedbEstado
+from pi_core.services.embeddings import get_embedding_backend
 from pi_core.services.kedb_generation import KedbGenerationOutcome, KedbGenerationPolicy
 from pi_core.services.llm import extract_json, get_chat_model
 from pi_core.storage.kedb_store.store import KedbStore, new_articulo_id
+from pi_core.storage.title_embedding_cache import TitleEmbeddingCache
 from pi_core.storage.vector_db.client import get_tickets_collection
 
 logger = logging.getLogger(__name__)
@@ -32,6 +37,24 @@ _DEFAULT_KEYWORDS = (
     "std",
     "impresora",
 )
+
+
+def _agglomerative_title_labels(
+    embeddings: np.ndarray,
+    *,
+    linkage: str,
+    distance_threshold: float,
+) -> np.ndarray:
+    """Cluster title embeddings without single-link chaining."""
+    if len(embeddings) < 2:
+        return np.zeros(len(embeddings), dtype=np.int64)
+    return AgglomerativeClustering(
+        n_clusters=None,
+        metric="cosine",
+        linkage=linkage,
+        distance_threshold=distance_threshold,
+        compute_full_tree=True,
+    ).fit_predict(embeddings)
 
 
 class KedbGeneratorAgent:
@@ -52,6 +75,14 @@ class KedbGeneratorAgent:
             "output_tokens": 0,
             "token_usage_calls": 0,
             "token_usage_missing_calls": 0,
+            "model": None,
+        }
+        self.embedding_usage_stats: dict[str, Any] = {
+            "calls": 0,
+            "input_texts": 0,
+            "tokens": 0,
+            "cache_hits": 0,
+            "cache_misses": 0,
             "model": None,
         }
 
@@ -245,12 +276,79 @@ class KedbGeneratorAgent:
         counts = Counter(categories)
         return min(counts, key=lambda category: (-counts[category], category.casefold()))
 
+    def _recurrent_ticket_ids(self) -> set[str]:
+        path = Path(self.settings.data_processed_path) / "tickets_all.json"
+        if not path.is_file():
+            raise FileNotFoundError(f"Processed ticket universe not found: {path}")
+        tickets = json.loads(path.read_text(encoding="utf-8"))
+        first_open: dict[str, datetime] = {}
+        records: list[tuple[str, str, datetime]] = []
+        for ticket in tickets:
+            ticket_id = str(ticket.get("ticket_id") or "")
+            title = normalize_ticket_title(ticket.get("titulo_anon") or ticket.get("titulo"))
+            date_raw = ticket.get("fecha_apertura")
+            if not ticket_id or not title or not date_raw:
+                continue
+            opened = datetime.fromisoformat(str(date_raw).replace("Z", "+00:00"))
+            opened = opened.replace(tzinfo=UTC) if opened.tzinfo is None else opened.astimezone(UTC)
+            records.append((ticket_id, title, opened))
+            if title not in first_open or opened < first_open[title]:
+                first_open[title] = opened
+        return {ticket_id for ticket_id, title, opened in records if opened > first_open[title]}
+
+    def _semantic_title_labels(self, titles: list[str]) -> np.ndarray:
+        backend = get_embedding_backend(self.settings)
+        model = getattr(backend, "model_name", self.settings.embedding_model)
+        if callable(model):
+            model = model()
+        usage_before = dict(getattr(backend, "usage_stats", {}))
+        embedding_space = f"{self.settings.embedding_provider}:{model}:{backend.dimension}"
+        cache = TitleEmbeddingCache(
+            Path(self.settings.data_processed_path) / "kedb_title_embeddings.sqlite3"
+        )
+        cached = cache.get_many(embedding_space, titles)
+        missing = [title for title in titles if title not in cached]
+        self.embedding_usage_stats.update(
+            {
+                "calls": 0,
+                "input_texts": 0,
+                "tokens": 0,
+                "cache_hits": len(cached),
+                "cache_misses": len(missing),
+                "model": model,
+            }
+        )
+        if missing:
+            vectors = backend.embed_batch(missing)
+            if len(vectors) != len(missing):
+                raise RuntimeError(
+                    f"Embedding backend returned {len(vectors)} vectors for {len(missing)} titles"
+                )
+            vectors_by_title = dict(zip(missing, vectors, strict=True))
+            cache.put_many(embedding_space, vectors_by_title)
+            cached.update(vectors_by_title)
+
+        backend_usage = getattr(backend, "usage_stats", {})
+        for key in ("calls", "input_texts", "tokens"):
+            before = usage_before.get(key, 0)
+            after = backend_usage.get(key, before)
+            self.embedding_usage_stats[key] = max(0, after - before)
+        self.embedding_usage_stats["model"] = model
+        vectors = np.asarray([cached[title] for title in titles], dtype=np.float32)
+        if vectors.ndim != 2 or vectors.shape[0] != len(titles):
+            raise RuntimeError("Cached title embeddings have inconsistent dimensions")
+        return _agglomerative_title_labels(
+            vectors,
+            linkage=self.settings.kedb_semantic_linkage,
+            distance_threshold=self.settings.kedb_semantic_distance_threshold,
+        )
+
     def cluster_title_families(
         self,
         min_cluster_size: int | None = None,
         sample_size: int | None = None,
     ) -> list[dict]:
-        """Group tickets by normalized title; 0 sample size means the full collection."""
+        """Group tickets into exact or semantic normalized-title families."""
         min_cluster_size = max(2, min_cluster_size or self.min_cluster_size)
         sample_size = self.generation_sample_size if sample_size is None else max(0, sample_size)
         all_ids = self._get_all_ids()
@@ -260,36 +358,137 @@ class KedbGeneratorAgent:
             sample_ids = all_ids
 
         ids, metas, _ = self._get_rows(sample_ids, include_embeddings=False)
-        groups: dict[str, list[dict]] = defaultdict(list)
+        title_groups: dict[str, list[dict]] = defaultdict(list)
         for ticket_id, metadata in zip(ids, metas, strict=False):
             title = normalize_ticket_title(metadata.get("titulo_anon") or metadata.get("titulo"))
             if title:
-                groups[title].append({"ticket_id": ticket_id, **metadata})
+                title_groups[title].append({"ticket_id": ticket_id, **metadata})
 
-        clusters = [
-            {
-                "cluster_id": index,
-                "titulo_normalizado": title,
-                "tickets": tickets,
-                "size": len(tickets),
-                "categoria": self._majority_category(tickets),
-            }
-            for index, (title, tickets) in enumerate(
-                sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+        titles = sorted(title_groups)
+        method = self.settings.kedb_clustering_method
+        if method == "semantic":
+            labels = self._semantic_title_labels(titles)
+        else:
+            labels = np.arange(len(titles), dtype=np.int64)
+            self.embedding_usage_stats.update(
+                {
+                    "calls": 0,
+                    "input_texts": 0,
+                    "tokens": 0,
+                    "cache_hits": 0,
+                    "cache_misses": 0,
+                    "model": None,
+                }
             )
-            if len(tickets) >= min_cluster_size
-        ]
+
+        families: dict[int, list[str]] = defaultdict(list)
+        for title, label in zip(titles, labels, strict=True):
+            families[int(label)].append(title)
+
+        recurrent_ids = self._recurrent_ticket_ids()
+        clusters = []
+        for cluster_id, family_titles in families.items():
+            tickets = [ticket for title in family_titles for ticket in title_groups[title]]
+            if len(tickets) < min_cluster_size:
+                continue
+            category_counts = Counter(
+                str(ticket.get("categoria") or "").strip()
+                for ticket in tickets
+                if str(ticket.get("categoria") or "").strip()
+            )
+            category, majority_count = (
+                min(category_counts.items(), key=lambda item: (-item[1], item[0].casefold()))
+                if category_counts
+                else ("General", 0)
+            )
+            majority_share = majority_count / len(tickets)
+            coherence_reasons = []
+            if majority_share < 0.6:
+                coherence_reasons.append("categoria_mayoritaria_menor_60_pct")
+            if len(family_titles) > 30:
+                coherence_reasons.append("mas_de_30_titulos_distintos")
+            clusters.append(
+                {
+                    "cluster_id": cluster_id,
+                    "titulo_normalizado": family_titles[0],
+                    "titulos_normalizados": family_titles,
+                    "tickets": tickets,
+                    "size": len(tickets),
+                    "categoria": category,
+                    "categoria_mayoritaria_pct": majority_share * 100,
+                    "titulos_distintos": len(family_titles),
+                    "coherencia_marcada": bool(coherence_reasons),
+                    "motivos_coherencia": coherence_reasons,
+                    "recurrentes_cubiertos": sum(
+                        ticket["ticket_id"] in recurrent_ids for ticket in tickets
+                    ),
+                }
+            )
+        clusters.sort(
+            key=lambda cluster: (
+                -cluster["recurrentes_cubiertos"],
+                -cluster["size"],
+                cluster["titulo_normalizado"],
+            )
+        )
         self.generation_diagnostics = {
-            "strategy": "normalized_title_families",
+            "strategy": method,
             "tickets_disponibles": len(all_ids),
             "tickets_muestreados": len(ids),
-            "familias_de_titulo": len(groups),
+            "titulos_normalizados_unicos": len(titles),
+            "familias_totales": len(families),
             "grupos_elegibles": len(clusters),
             "min_cluster_size": min_cluster_size,
             "sample_size_configured": sample_size,
             "sample_size_applied": sample_size > 0 and len(all_ids) > sample_size,
+            "semantic_linkage": self.settings.kedb_semantic_linkage,
+            "semantic_distance_threshold": self.settings.kedb_semantic_distance_threshold,
+            "coherence_marked_count": sum(cluster["coherencia_marcada"] for cluster in clusters),
+            "coherence_marked_families": [
+                {
+                    "title": cluster["titulo_normalizado"],
+                    "size": cluster["size"],
+                    "distinct_titles": cluster["titulos_distintos"],
+                    "majority_category_share_pct": cluster["categoria_mayoritaria_pct"],
+                    "reasons": cluster["motivos_coherencia"],
+                }
+                for cluster in clusters
+                if cluster["coherencia_marcada"]
+            ],
         }
         return clusters
+
+    @staticmethod
+    def _representative_tickets(cluster: dict, max_variants: int = 10) -> list[dict]:
+        by_title: dict[str, list[dict]] = defaultdict(list)
+        for ticket in cluster["tickets"]:
+            title = normalize_ticket_title(ticket.get("titulo_anon") or ticket.get("titulo"))
+            by_title[title].append(ticket)
+        variants = sorted(by_title, key=lambda title: (-len(by_title[title]), title))[:max_variants]
+        representatives = [
+            max(
+                by_title[title],
+                key=lambda ticket: len(
+                    str(ticket.get("solucion_anon") or ticket.get("solucion") or "")
+                ),
+            )
+            for title in variants
+        ]
+        if len(representatives) < 20:
+            included_ids = {ticket["ticket_id"] for ticket in representatives}
+            additional = sorted(
+                (
+                    ticket
+                    for ticket in cluster["tickets"]
+                    if ticket["ticket_id"] not in included_ids
+                ),
+                key=lambda ticket: len(
+                    str(ticket.get("solucion_anon") or ticket.get("solucion") or "")
+                ),
+                reverse=True,
+            )
+            representatives.extend(additional[: 20 - len(representatives)])
+        return representatives
 
     def _record_llm_usage(self, response: Any) -> None:
         response_metadata = getattr(response, "response_metadata", {}) or {}
@@ -318,13 +517,22 @@ class KedbGeneratorAgent:
         tickets = cluster["tickets"]
         ticket_ids = [t["ticket_id"] for t in tickets]
         categoria = self._majority_category(tickets)
+        representative_tickets = self._representative_tickets(cluster)
         samples = "\n\n".join(
-            f"Ticket {t['ticket_id']}:\nTítulo: {t.get('titulo', '')}\nSolución: {t.get('solucion', '')}"
-            for t in tickets[:20]
+            (
+                f"Ticket {ticket['ticket_id']}:\n"
+                f"Título: {ticket.get('titulo_anon') or ticket.get('titulo', '')}\n"
+                f"Título normalizado: "
+                f"{normalize_ticket_title(ticket.get('titulo_anon') or ticket.get('titulo'))}\n"
+                f"Solución: "
+                f"{ticket.get('solucion_anon') or ticket.get('solucion', '')}"
+            )
+            for ticket in representative_tickets
         )
 
         prompt = f"""Eres un experto técnico de Mesa de Ayuda del MTC.
-A partir de estos tickets resueltos similares, genera un artículo KEDB en JSON con campos:
+A partir de estos tickets resueltos de una familia semántica, usando sus variantes
+representativas, genera un artículo KEDB en JSON con campos:
 titulo, sintoma, causa, solucion, aplicable_a.
 
 Tickets:
@@ -413,14 +621,32 @@ Responde SOLO con JSON válido."""
         return KedbGenerationPolicy(primary, fallback).run()
 
     def generate_all(self, max_articles: int = 50) -> list[KedbArticulo]:
-        """Synthesize the largest eligible normalized-title families first."""
+        """Synthesize families ordered by number of recurrent tickets covered."""
         articles: list[KedbArticulo] = []
+        generated_families = []
         self.generation_diagnostics = {}
         clusters = self.cluster_title_families()
         failures = 0
-        for cluster in clusters[: max(0, max_articles)]:
+        for cluster in clusters:
+            if len(articles) >= max(0, max_articles):
+                break
             try:
-                articles.append(self.synthesize_article(cluster))
+                article = self.synthesize_article(cluster)
+                articles.append(article)
+                generated_families.append(
+                    {
+                        "article_id": article.articulo_id,
+                        "article_title": article.titulo,
+                        "family_title": cluster["titulo_normalizado"],
+                        "category": cluster["categoria"],
+                        "category_majority_pct": cluster["categoria_mayoritaria_pct"],
+                        "ticket_count": cluster["size"],
+                        "distinct_titles": cluster["titulos_distintos"],
+                        "recurrent_tickets_covered": cluster["recurrentes_cubiertos"],
+                        "coherence_marked": cluster["coherencia_marcada"],
+                        "coherence_reasons": cluster["motivos_coherencia"],
+                    }
+                )
             except Exception:
                 failures += 1
                 logger.exception(
@@ -450,6 +676,8 @@ Responde SOLO con JSON válido."""
                 "articulos_generados": len(articles),
                 "fallos_sintesis": failures,
                 "keyword_fallback_enabled": self.settings.kedb_keyword_fallback_enabled,
+                "embedding_usage": dict(self.embedding_usage_stats),
+                "generated_families": generated_families,
             }
         )
         return articles

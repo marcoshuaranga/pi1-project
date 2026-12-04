@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import math
+from datetime import UTC, datetime, timedelta
+
 import numpy as np
 
 
@@ -67,7 +71,7 @@ def test_cluster_tickets_uses_sample_and_finds_clusters(monkeypatch):
 
 
 def test_normalized_title_families_keep_only_group_sources_and_use_majority_category(
-    monkeypatch,
+    monkeypatch, tmp_path
 ):
     from pi_core.agents.kedb_generator import agent as kedb_mod
 
@@ -96,10 +100,25 @@ def test_normalized_title_families_keep_only_group_sources_and_use_majority_cate
         def invoke(self, prompt):
             return FakeResponse()
 
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    tickets = [
+        {
+            "ticket_id": ticket_id,
+            "titulo_anon": meta["titulo"],
+            "fecha_apertura": (
+                datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=index)
+            ).isoformat(),
+        }
+        for index, (ticket_id, meta) in enumerate(zip(fake.ids, fake.metas, strict=True))
+    ]
+    (processed / "tickets_all.json").write_text(json.dumps(tickets), encoding="utf-8")
     settings = kedb_mod.Settings(
         kedb_cluster_fetch_batch=16,
         kedb_cluster_min_size=5,
         kedb_generation_sample_size=0,
+        kedb_clustering_method="exact",
+        data_processed_path=str(processed),
     )
     monkeypatch.setattr(kedb_mod, "get_tickets_collection", lambda settings=None: fake)
     monkeypatch.setattr(kedb_mod, "KedbStore", lambda settings=None: FakeStore())
@@ -131,6 +150,182 @@ def test_normalized_title_families_keep_only_group_sources_and_use_majority_cate
     assert gen.generation_diagnostics["tickets_muestreados"] == 7
     assert gen.generation_diagnostics["min_cluster_size"] == 2
     assert gen.generation_diagnostics["sample_size_applied"] is True
+
+
+def test_semantic_grouping_uses_simulated_embeddings_and_cache(monkeypatch, tmp_path):
+    from pi_core.agents.kedb_generator import agent as kedb_mod
+
+    fake = FakeCollection(9)
+    title_vectors = {
+        "familia alfa": [1.0, 0.0],
+        "familia beta": [math.cos(0.1), math.sin(0.1)],
+        "otro problema": [0.0, 1.0],
+    }
+    for index, meta in enumerate(fake.metas):
+        title = ("familia alfa", "familia beta", "otro problema")[index // 3]
+        meta["titulo"] = title
+        category_sets = (
+            ["Accesos", "Accesos", "Correo"],
+            ["Correo", "Correo", "Otros"],
+            ["Sistemas", "Sistemas", "Sistemas"],
+        )
+        meta["categoria"] = category_sets[index // 3][index % 3]
+
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    tickets = [
+        {
+            "ticket_id": ticket_id,
+            "titulo_anon": meta["titulo"],
+            "fecha_apertura": (
+                datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=index)
+            ).isoformat(),
+        }
+        for index, (ticket_id, meta) in enumerate(zip(fake.ids, fake.metas, strict=True))
+    ]
+    (processed / "tickets_all.json").write_text(json.dumps(tickets), encoding="utf-8")
+
+    class FakeStore:
+        def create(self, articulo):
+            return articulo
+
+    class FakeBackend:
+        model_name = "simulated-embedding-model"
+        dimension = 2
+
+        def __init__(self):
+            self.usage_stats = {"calls": 0, "input_texts": 0, "tokens": 0}
+            self.embedded_titles = []
+
+        def embed_batch(self, texts):
+            self.embedded_titles.extend(texts)
+            self.usage_stats["calls"] += 1
+            self.usage_stats["input_texts"] += len(texts)
+            return [title_vectors[title] for title in texts]
+
+    backend = FakeBackend()
+    monkeypatch.setattr(kedb_mod, "get_tickets_collection", lambda settings=None: fake)
+    monkeypatch.setattr(kedb_mod, "KedbStore", lambda settings=None: FakeStore())
+    monkeypatch.setattr(kedb_mod, "get_chat_model", lambda settings=None: object())
+    monkeypatch.setattr(kedb_mod, "get_embedding_backend", lambda settings=None: backend)
+
+    settings = kedb_mod.Settings(
+        kedb_cluster_fetch_batch=16,
+        kedb_cluster_min_size=2,
+        kedb_clustering_method="semantic",
+        kedb_semantic_distance_threshold=0.3,
+        data_processed_path=str(processed),
+    )
+    gen = kedb_mod.KedbGeneratorAgent(settings)
+    clusters = gen.cluster_title_families()
+
+    assert len(clusters) == 2
+    family = next(cluster for cluster in clusters if cluster["size"] == 6)
+    assert family["titulos_normalizados"] == ["familia alfa", "familia beta"]
+    assert family["categoria"] == "Correo"
+    assert family["categoria_mayoritaria_pct"] == 50
+    assert family["recurrentes_cubiertos"] == 4
+    assert family["coherencia_marcada"] is True
+    assert family["motivos_coherencia"] == ["categoria_mayoritaria_menor_60_pct"]
+    assert gen.embedding_usage_stats["cache_misses"] == 3
+    representatives = gen._representative_tickets(family)
+    assert {
+        kedb_mod.normalize_ticket_title(ticket["titulo"]) for ticket in representatives[:2]
+    } == {"familia alfa", "familia beta"}
+
+    gen.cluster_title_families()
+    assert backend.embedded_titles == ["familia alfa", "familia beta", "otro problema"]
+    assert gen.embedding_usage_stats["cache_hits"] == 3
+    assert gen.embedding_usage_stats["cache_misses"] == 0
+    assert gen.embedding_usage_stats["calls"] == 0
+
+
+def test_average_linkage_threshold_and_non_chaining():
+    from pi_core.agents.kedb_generator.agent import _agglomerative_title_labels
+
+    vectors_at_075 = np.asarray([[1.0, 0.0], [0.75, math.sqrt(1 - 0.75**2)]], dtype=np.float32)
+    labels_at_075 = _agglomerative_title_labels(
+        vectors_at_075,
+        linkage="average",
+        distance_threshold=0.3,
+    )
+    assert labels_at_075[0] == labels_at_075[1]
+
+    vectors_at_069 = np.asarray([[1.0, 0.0], [0.69, math.sqrt(1 - 0.69**2)]], dtype=np.float32)
+    labels_at_069 = _agglomerative_title_labels(
+        vectors_at_069,
+        linkage="average",
+        distance_threshold=0.3,
+    )
+    assert labels_at_069[0] != labels_at_069[1]
+
+    angles = np.radians([0.0, 15.0, 40.0])
+    chain_vectors = np.column_stack((np.cos(angles), np.sin(angles))).astype(np.float32)
+    chain_labels = _agglomerative_title_labels(
+        chain_vectors,
+        linkage="average",
+        distance_threshold=0.1,
+    )
+    assert chain_labels[0] == chain_labels[1]
+    assert chain_labels[2] != chain_labels[0]
+
+
+def test_semantic_diagnostics_mark_large_and_category_mixed_families(monkeypatch, tmp_path):
+    from pi_core.agents.kedb_generator import agent as kedb_mod
+
+    fake = FakeCollection(31)
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    tickets = []
+    for index, (ticket_id, meta) in enumerate(zip(fake.ids, fake.metas, strict=True)):
+        meta["titulo"] = f"Incidencia equivalente {index:02}"
+        meta["categoria"] = ("A", "B", "C")[index % 3]
+        tickets.append(
+            {
+                "ticket_id": ticket_id,
+                "titulo_anon": meta["titulo"],
+                "fecha_apertura": (
+                    datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=index)
+                ).isoformat(),
+            }
+        )
+    (processed / "tickets_all.json").write_text(json.dumps(tickets), encoding="utf-8")
+
+    class FakeStore:
+        def create(self, articulo):
+            return articulo
+
+    class FakeBackend:
+        model_name = "simulated"
+        dimension = 2
+        usage_stats = {"calls": 0, "input_texts": 0, "tokens": 0}
+
+        def embed_batch(self, texts):
+            self.usage_stats["calls"] += 1
+            self.usage_stats["input_texts"] += len(texts)
+            return [[1.0, 0.0] for _ in texts]
+
+    settings = kedb_mod.Settings(
+        kedb_cluster_fetch_batch=16,
+        kedb_cluster_min_size=5,
+        data_processed_path=str(processed),
+    )
+    monkeypatch.setattr(kedb_mod, "get_tickets_collection", lambda settings=None: fake)
+    monkeypatch.setattr(kedb_mod, "KedbStore", lambda settings=None: FakeStore())
+    monkeypatch.setattr(kedb_mod, "get_chat_model", lambda settings=None: object())
+    monkeypatch.setattr(kedb_mod, "get_embedding_backend", lambda settings=None: FakeBackend())
+
+    generator = kedb_mod.KedbGeneratorAgent(settings)
+    clusters = generator.cluster_title_families()
+
+    assert len(clusters) == 1
+    assert clusters[0]["titulos_distintos"] == 31
+    assert clusters[0]["coherencia_marcada"] is True
+    assert set(clusters[0]["motivos_coherencia"]) == {
+        "categoria_mayoritaria_menor_60_pct",
+        "mas_de_30_titulos_distintos",
+    }
+    assert generator.generation_diagnostics["coherence_marked_count"] == 1
 
 
 def test_metadata_keyword_clusters_no_embeddings(monkeypatch):

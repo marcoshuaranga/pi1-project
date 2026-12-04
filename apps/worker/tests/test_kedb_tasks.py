@@ -29,6 +29,14 @@ class FakeGenerator:
             "token_usage_missing_calls": 0,
             "model": None,
         }
+        self.embedding_usage_stats = {
+            "calls": 0,
+            "input_texts": 0,
+            "tokens": 0,
+            "cache_hits": 0,
+            "cache_misses": 0,
+            "model": None,
+        }
 
     def generate(self, max_articles, keyword):
         return self.outcome
@@ -55,6 +63,14 @@ def test_task_marks_generated_result(monkeypatch):
             "output_tokens": 0,
             "token_usage_calls": 0,
             "token_usage_missing_calls": 0,
+            "model": None,
+        },
+        "embedding_usage": {
+            "calls": 0,
+            "input_texts": 0,
+            "tokens": 0,
+            "cache_hits": 0,
+            "cache_misses": 0,
             "model": None,
         },
     }

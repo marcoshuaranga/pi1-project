@@ -31,12 +31,17 @@ class OpenAIBackend(EmbeddingBackend):
     def __init__(self, settings: Settings):
         self.settings = settings
         self.client = self._build_client()
+        self.usage_stats = {"calls": 0, "input_texts": 0, "tokens": 0, "model": self._model_name()}
 
     def _build_client(self):
         return OpenAI(api_key=self.settings.openai_api_key)
 
     def _model_name(self) -> str:
         return self.settings.embedding_model
+
+    @property
+    def model_name(self) -> str:
+        return self._model_name()
 
     @property
     def dimension(self) -> int:
@@ -54,6 +59,10 @@ class OpenAIBackend(EmbeddingBackend):
                         input=chunk,
                     )
                     vectors.extend(item.embedding for item in response.data)
+                    self.usage_stats["calls"] += 1
+                    self.usage_stats["input_texts"] += len(chunk)
+                    usage = getattr(response, "usage", None)
+                    self.usage_stats["tokens"] += int(getattr(usage, "total_tokens", 0) or 0)
                     break
                 except RateLimitError as e:
                     if "insufficient_quota" in str(e).lower():
@@ -88,14 +97,18 @@ class LocalBackend(EmbeddingBackend):
     def __init__(self, settings: Settings):
         self.settings = settings
         self._model = None
+        self.usage_stats = {
+            "calls": 0,
+            "input_texts": 0,
+            "tokens": 0,
+            "model": settings.local_embedding_model,
+        }
 
     def _get_model(self):
         if self._model is None:
             from fastembed import TextEmbedding
 
-            self._model = TextEmbedding(
-                model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-            )
+            self._model = TextEmbedding(model_name=self.settings.local_embedding_model)
         return self._model
 
     @property
@@ -104,7 +117,10 @@ class LocalBackend(EmbeddingBackend):
 
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
         model = self._get_model()
-        return [vec.tolist() for vec in model.embed(texts)]
+        vectors = [vec.tolist() for vec in model.embed(texts)]
+        self.usage_stats["calls"] += 1
+        self.usage_stats["input_texts"] += len(texts)
+        return vectors
 
 
 def get_embedding_backend(settings: Settings | None = None) -> EmbeddingBackend:
