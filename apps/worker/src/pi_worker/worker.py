@@ -10,6 +10,8 @@ class WorkerSettings:
     functions = [generate_kedb, run_evaluation, run_golden_evaluation]
     redis_settings = get_redis_settings()
     max_jobs = 1
-    job_timeout = 3600
+    # Full KEDB run: ~120 embedding calls + ~100-130 LLM syntheses; 1 h was not enough.
+    job_timeout = 4 * 3600
     keep_result = 3600
-    max_tries = 2
+    # A retry would re-synthesize and duplicate drafts already persisted.
+    max_tries = 1

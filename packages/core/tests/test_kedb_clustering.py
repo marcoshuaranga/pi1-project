@@ -346,3 +346,98 @@ def test_metadata_keyword_clusters_no_embeddings(monkeypatch):
     keys = {c.get("keyword") for c in clusters}
     assert "kyocera" in keys
     assert "vpn" in keys or "globalprotect" in keys
+
+
+def _synthesis_agent(monkeypatch, tmp_path, responses):
+    from pi_core.agents.kedb_generator import agent as kedb_mod
+
+    created = []
+
+    class FakeStore:
+        def create(self, articulo):
+            created.append(articulo)
+            return articulo
+
+    class FakeResponse:
+        def __init__(self, content):
+            self.content = content
+            self.usage_metadata = {"input_tokens": 10, "output_tokens": 5}
+            self.response_metadata = {"model_name": "test-model"}
+
+    class FakeLLM:
+        def __init__(self):
+            self.calls = 0
+
+        def invoke(self, prompt):
+            reply = responses[min(self.calls, len(responses) - 1)]
+            self.calls += 1
+            return FakeResponse(reply)
+
+    llm = FakeLLM()
+    monkeypatch.setattr(kedb_mod, "get_tickets_collection", lambda settings=None: FakeCollection(6))
+    monkeypatch.setattr(kedb_mod, "KedbStore", lambda settings=None: FakeStore())
+    monkeypatch.setattr(kedb_mod, "get_chat_model", lambda settings=None: llm)
+    settings = kedb_mod.Settings(data_processed_path=str(tmp_path))
+    agent = kedb_mod.KedbGeneratorAgent(settings)
+    cluster = {
+        "cluster_id": 0,
+        "tickets": [
+            {"ticket_id": f"T{i}", "titulo": "correo no llega", "categoria": "Correo"}
+            for i in range(5)
+        ],
+        "titulo_normalizado": "correo no llega",
+        "size": 5,
+        "recurrentes_cubiertos": 5,
+    }
+    return agent, cluster, llm, created
+
+
+def test_synthesis_converts_list_fields_to_bullet_text(monkeypatch, tmp_path):
+    reply = (
+        '{"titulo":"Falla","sintoma":["No llega","Rebota"],"causa":"X",'
+        '"solucion":["Paso 1","Paso 2"],"aplicable_a":["Lima","Callao"]}'
+    )
+    agent, cluster, llm, created = _synthesis_agent(monkeypatch, tmp_path, [reply])
+
+    article = agent.synthesize_article(cluster)
+
+    assert article.sintoma == "- No llega\n- Rebota"
+    assert article.solucion == "- Paso 1\n- Paso 2"
+    assert article.aplicable_a == "- Lima\n- Callao"
+    assert llm.calls == 1
+    assert agent.synthesis_stats["retries_used"] == 0
+    assert article.estado.value == "borrador"
+    assert len(created) == 1
+
+
+def test_synthesis_retries_invalid_json_then_succeeds(monkeypatch, tmp_path):
+    good = '{"titulo":"Falla","sintoma":"a","causa":"b","solucion":"c","aplicable_a":"d"}'
+    agent, cluster, llm, created = _synthesis_agent(monkeypatch, tmp_path, ["no es json", good])
+
+    article = agent.synthesize_article(cluster)
+
+    assert article.titulo == "Falla"
+    assert llm.calls == 2
+    assert agent.synthesis_stats["retries_used"] == 1
+    assert agent.usage_stats["llm_calls"] == 2
+    assert len(created) == 1
+
+
+def test_family_skipped_after_retries_is_recorded_with_reason(monkeypatch, tmp_path):
+    agent, cluster, llm, created = _synthesis_agent(monkeypatch, tmp_path, ["no es json"])
+    agent.cluster_title_families = lambda: [cluster]
+
+    articles = agent.generate_all(max_articles=5)
+
+    assert articles == []
+    assert created == []
+    assert llm.calls == 3  # 1 intento + 2 reintentos
+    assert agent.synthesis_stats["retries_used"] == 2
+    skipped = agent.generation_diagnostics["familias_saltadas"]
+    assert len(skipped) == 1
+    assert skipped[0]["family_title"] == "correo no llega"
+    assert skipped[0]["reason"]
+    progress = json.loads((tmp_path / "kedb_generation_progress.json").read_text("utf-8"))
+    assert progress["finished"] is True
+    assert progress["usage"]["llm_calls"] == 3
+    assert progress["usage"]["input_tokens"] == 30

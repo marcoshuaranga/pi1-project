@@ -57,6 +57,27 @@ def _agglomerative_title_labels(
     ).fit_predict(embeddings)
 
 
+_SYNTHESIS_TEXT_FIELDS = ("titulo", "sintoma", "causa", "solucion", "aplicable_a")
+SYNTHESIS_MAX_RETRIES = 2
+PROGRESS_FILENAME = "kedb_generation_progress.json"
+
+
+class SynthesisFailed(RuntimeError):
+    """Synthesis exhausted its retries for one family."""
+
+
+def coerce_text_field(value: Any) -> Any:
+    """Turn list-valued LLM fields into text (bullets joined by newlines)."""
+    if isinstance(value, (list, tuple)):
+        items = [coerce_text_field(item) for item in value]
+        return "\n".join(f"- {str(item).strip()}" for item in items if str(item).strip())
+    if isinstance(value, dict):
+        return "\n".join(
+            f"- {key}: {coerce_text_field(item)}" for key, item in value.items() if item
+        )
+    return value
+
+
 class KedbGeneratorAgent:
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or get_settings()
@@ -76,6 +97,11 @@ class KedbGeneratorAgent:
             "token_usage_calls": 0,
             "token_usage_missing_calls": 0,
             "model": None,
+        }
+        self.synthesis_stats: dict[str, Any] = {
+            "families_attempted": 0,
+            "retries_used": 0,
+            "skipped_families": [],
         }
         self.embedding_usage_stats: dict[str, Any] = {
             "calls": 0,
@@ -512,6 +538,23 @@ class KedbGeneratorAgent:
             or self.usage_stats["model"]
         )
 
+    def _write_progress(self, *, finished: bool = False) -> None:
+        """Persist usage counters so a cut-off run keeps them."""
+        try:
+            path = Path(self.settings.data_processed_path) / PROGRESS_FILENAME
+            payload = {
+                "updated_at": datetime.now(UTC).isoformat(),
+                "finished": finished,
+                "usage": dict(self.usage_stats),
+                "embedding_usage": dict(self.embedding_usage_stats),
+                "synthesis": dict(self.synthesis_stats),
+            }
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(path)
+        except OSError:
+            logger.warning("No se pudo guardar el avance de generación KEDB", exc_info=True)
+
     def synthesize_article(self, cluster: dict) -> KedbArticulo:
         """HU08b — LLM synthesis for a cluster."""
         tickets = cluster["tickets"]
@@ -540,23 +583,48 @@ Tickets:
 
 Responde SOLO con JSON válido."""
 
-        self.usage_stats["llm_calls"] += 1
-        response = self.llm.invoke(prompt)
-        self._record_llm_usage(response)
-        content = extract_json(str(response.content))
-
-        articulo = KedbArticulo(
-            articulo_id=new_articulo_id(),
-            titulo=content.get("titulo", f"Artículo clúster {cluster.get('cluster_id')}"),
-            categoria=categoria,
-            sintoma=content.get("sintoma", ""),
-            causa=content.get("causa", ""),
-            solucion=content.get("solucion", ""),
-            tickets_fuente=ticket_ids,
-            fecha_generacion=datetime.now(UTC),
-            estado=KedbEstado.BORRADOR,
-            aplicable_a=content.get("aplicable_a", "Sedes MTC"),
-        )
+        articulo = None
+        last_error: Exception | None = None
+        for attempt in range(SYNTHESIS_MAX_RETRIES + 1):
+            if attempt:
+                self.synthesis_stats["retries_used"] += 1
+            try:
+                self.usage_stats["llm_calls"] += 1
+                response = self.llm.invoke(prompt)
+                self._record_llm_usage(response)
+                content = extract_json(str(response.content))
+                if not isinstance(content, dict):
+                    raise ValueError("La respuesta del modelo no es un objeto JSON")
+                for field in _SYNTHESIS_TEXT_FIELDS:
+                    if field in content:
+                        content[field] = coerce_text_field(content[field])
+                articulo = KedbArticulo(
+                    articulo_id=new_articulo_id(),
+                    titulo=content.get("titulo", f"Artículo clúster {cluster.get('cluster_id')}"),
+                    categoria=categoria,
+                    sintoma=content.get("sintoma", ""),
+                    causa=content.get("causa", ""),
+                    solucion=content.get("solucion", ""),
+                    tickets_fuente=ticket_ids,
+                    fecha_generacion=datetime.now(UTC),
+                    estado=KedbEstado.BORRADOR,
+                    aplicable_a=content.get("aplicable_a", "Sedes MTC"),
+                )
+                break
+            except Exception as exc:
+                last_error = exc
+                logger.warning(
+                    "Síntesis KEDB intento %s/%s falló: %s",
+                    attempt + 1,
+                    SYNTHESIS_MAX_RETRIES + 1,
+                    exc,
+                )
+            finally:
+                self._write_progress()
+        if articulo is None:
+            raise SynthesisFailed(
+                f"{type(last_error).__name__}: {last_error}"[:500]
+            ) from last_error
         self.store.create(articulo)
         return articulo
 
@@ -630,6 +698,7 @@ Responde SOLO con JSON válido."""
         for cluster in clusters:
             if len(articles) >= max(0, max_articles):
                 break
+            self.synthesis_stats["families_attempted"] += 1
             try:
                 article = self.synthesize_article(cluster)
                 articles.append(article)
@@ -647,12 +716,21 @@ Responde SOLO con JSON válido."""
                         "coherence_reasons": cluster["motivos_coherencia"],
                     }
                 )
-            except Exception:
+            except Exception as exc:
                 failures += 1
-                logger.exception(
-                    "Síntesis KEDB falló para familia=%s size=%s",
+                self.synthesis_stats["skipped_families"].append(
+                    {
+                        "family_title": cluster.get("titulo_normalizado"),
+                        "ticket_count": cluster.get("size"),
+                        "recurrent_tickets_covered": cluster.get("recurrentes_cubiertos"),
+                        "reason": str(exc),
+                    }
+                )
+                logger.error(
+                    "Síntesis KEDB falló (reintentos agotados) familia=%s size=%s: %s",
                     cluster.get("titulo_normalizado"),
                     cluster.get("size"),
+                    exc,
                 )
 
         if self.settings.kedb_keyword_fallback_enabled and len(articles) < max_articles:
@@ -678,8 +756,11 @@ Responde SOLO con JSON válido."""
                 "keyword_fallback_enabled": self.settings.kedb_keyword_fallback_enabled,
                 "embedding_usage": dict(self.embedding_usage_stats),
                 "generated_families": generated_families,
+                "synthesis": dict(self.synthesis_stats),
+                "familias_saltadas": list(self.synthesis_stats["skipped_families"]),
             }
         )
+        self._write_progress(finished=True)
         return articles
 
     def generate_demo_fixture(self) -> KedbArticulo:
