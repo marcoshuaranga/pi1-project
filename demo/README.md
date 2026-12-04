@@ -52,9 +52,9 @@ Impresora Kyocera 7003 no imprime, necesito que la configuren de nuevo
 2. **Categoría** esperada: Impresora Multifuncional (o la ruta completa `Equipos Informáticos > … > Impresora Multifuncional`)
 3. **Confianza** alta (típicamente >80 %)
 4. **Prioridad** Media (sin señales de urgencia institucional)
-5. **Top-5** con similitud %; al ampliar detalle, al menos una solución **operativa** (varios pasos), del tipo:
-   - procedimiento Kyocera 7003i: conectividad → driver/puerto TCP/IP → predeterminada → hoja de prueba
-   - no solo una línea genérica (“se configuró impresora…”)
+5. **Top-5** con similitud %: soluciones históricas reales con solución rica (≥ 80 caracteres) y, si ya hay un
+   artículo KEDB validado del clúster, ese va primero. Puede haber menos de 5 sugerencias (ADR-0012);
+   el procedimiento operativo completo Kyocera 7003i solo aparece vía el artículo KEDB validado (Escena 3).
 
 **Decir (argumento central):**
 

@@ -1,7 +1,6 @@
 """KEDB endpoints (HU08a/b, HU10, HU14, HU16, HU17)."""
 
 import asyncio
-import contextlib
 from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -108,16 +107,11 @@ async def pendientes():
 async def seed_demo():
     """Idempotent Kyocera demo article (DEMO.md Escena 2): one clean borrador.
 
-    Also reindexes the Kyocera ticket cluster with enriched resolutions so
-    Escena 1 Top-5 is demo-ready without re-running the full embed pipeline.
+    No toca el índice de tickets (ADR-0012): la colección solo contiene soluciones originales.
     """
-    from pi_core.enrich.reindex import reindex_kyocera_cluster
     from pi_core.fixtures.kyocera_demo import ensure_clean_demo_articulo
 
     articulo, _removed = ensure_clean_demo_articulo(get_store(), refresh_fixture=True)
-    # Seed must still return the KEDB borrador if Chroma/embeddings are down.
-    with contextlib.suppress(Exception):
-        await asyncio.to_thread(reindex_kyocera_cluster, ticket_ids=list(articulo.tickets_fuente))
     return articulo
 
 

@@ -1,14 +1,16 @@
-"""Expand thin historical resolutions into operational runbooks for RAG.
+"""OBSOLETO (ADR-0012) — no usar: inventaba contenido y lo presentaba como real.
 
-GLPI closures for high-recurrence clusters (esp. Kyocera 7003) are often
-2–3 generic lines. For indexing we replace those stubs with longer, still
-plausible Mesa de Ayuda procedures so Escena 1 shows actionable Top-5 text.
+Reemplazaba las soluciones «delgadas» del histórico por plantillas de procedimiento elegidas por
+hash del ID del ticket («Procedimiento aplicado por Mesa de Ayuda»). Nadie aplicó esos pasos. El
+módulo se conserva solo como referencia histórica y ya no lo importa ningún flujo: la indexación usa
+la solución original (`pi_core.enrich.reindex`) y el conocimiento enriquecido sale de la KEDB.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+import warnings
 from dataclasses import dataclass
 
 # Chroma metadata string budget (keep well under practical limits).
@@ -59,7 +61,12 @@ def enrich_resolution(
     ticket_id: str | None = None,
     force: bool = False,
 ) -> EnrichmentResult:
-    """Return an indexable resolution; rewrite thin stubs into runbooks."""
+    """OBSOLETO (ADR-0012). Return an indexable resolution; rewrite thin stubs into runbooks."""
+    warnings.warn(
+        "enrich_resolution está obsoleto (ADR-0012): inventa contenido; no usar en el flujo.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     original = (solucion or "").strip()
     domain = _detect_domain(titulo, categoria)
 

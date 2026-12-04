@@ -55,6 +55,16 @@ class Settings(BaseSettings):
     # HU12 CA3: similitud (1 - distancia coseno) contra un artículo KEDB validado a partir de la cual
     # una nueva solución se advierte como posible duplicado.
     umbral_duplicado_kedb: float = 0.85
+    # Política de recuperación del Agente RAG (ADR-0012). Un ticket histórico solo se sugiere si su
+    # solución mide al menos esto (umbral_solucion_rica_chars: 80 de knowledge/16). Env: RAG_MIN_SOLUCION_CHARS.
+    rag_min_solucion_chars: int = Field(default=80, ge=0)
+    # Similitud mínima para que un artículo KEDB validado vaya primero en el Top-5. Sin valor propio
+    # se usa el umbral vigente (umbral_duplicado_kedb). Env: RAG_UMBRAL_KEDB.
+    rag_umbral_kedb: float | None = Field(default=None, ge=0, le=1)
+
+    @property
+    def umbral_kedb_sugerencia(self) -> float:
+        return self.rag_umbral_kedb if self.rag_umbral_kedb is not None else self.umbral_duplicado_kedb
     redis_host: str = "redis"
     redis_port: int = 6379
     redis_db: int = 0

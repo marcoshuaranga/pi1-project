@@ -1,13 +1,16 @@
-"""Enrich thin GLPI resolutions before indexing (demo-quality runbooks)."""
+"""Indexación de tickets históricos (texto original, sin plantillas).
 
-from pi_core.enrich.resolutions import (
+`pi_core.enrich.resolutions` está OBSOLETO (ADR-0012) y ya no forma parte del flujo.
+"""
+
+from pi_core.enrich.reindex import (
     SOLUCION_META_MAX,
-    enrich_resolution,
-    is_thin_resolution,
+    construir_registro_ticket,
+    reindex_ticket_resolutions,
 )
 
 __all__ = [
     "SOLUCION_META_MAX",
-    "enrich_resolution",
-    "is_thin_resolution",
+    "construir_registro_ticket",
+    "reindex_ticket_resolutions",
 ]

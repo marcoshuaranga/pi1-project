@@ -15,6 +15,7 @@ This folder contains the project’s design decisions and technical trade-offs.
 - [0009-sync-ticket-pipeline-async-kedb-jobs.md](0009-sync-ticket-pipeline-async-kedb-jobs.md)
 - [0010-uv-workspace-monorepo-split.md](0010-uv-workspace-monorepo-split.md)
 - [0011-feature-flags-funcionales.md](0011-feature-flags-funcionales.md)
+- [0012-no-inventar-contenido-en-el-indice-de-tickets.md](0012-no-inventar-contenido-en-el-indice-de-tickets.md)
 
 ## When to read these
 

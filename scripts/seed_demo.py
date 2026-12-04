@@ -25,13 +25,6 @@ def seed_demo_kedb():
     print(f"  estado={articulo.estado.value}  titulo={articulo.titulo}")
     print(f"  tickets_fuente={len(articulo.tickets_fuente)}")
 
-    try:
-        from pi_core.enrich.reindex import reindex_kyocera_cluster
-
-        n = reindex_kyocera_cluster(ticket_ids=list(articulo.tickets_fuente))
-        print(f"  tickets Chroma enriquecidos: {n}")
-    except Exception as exc:
-        print(f"  aviso: no se pudo reindexar resoluciones Kyocera ({exc})")
     return articulo
 
 

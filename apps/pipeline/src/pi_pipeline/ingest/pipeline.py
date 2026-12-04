@@ -8,8 +8,7 @@ import pandas as pd
 
 from pi_core.anonymize.anonymizer import Anonymizer, validate_anonymized_texts
 from pi_core.config import Settings, get_settings
-from pi_core.enrich.reindex import CACHE_SUFFIX
-from pi_core.enrich.resolutions import SOLUCION_META_MAX, enrich_resolution
+from pi_core.enrich.reindex import construir_registro_ticket
 from pi_core.schemas import Ticket
 from pi_core.services.embeddings import EmbeddingService
 from pi_core.storage.vector_db.client import get_tickets_collection
@@ -117,43 +116,28 @@ class IngestionPipeline:
         ids = []
         metadatas = []
         cache_keys = []
-        enriched_count = 0
         for t in tickets:
-            titulo = t.titulo_anon or ""
-            titulo_l = titulo.lower()
-            is_kyocera_cluster = "kyocera" in titulo_l or "7003" in titulo_l
-            if not t.tiene_solucion and not is_kyocera_cluster:
+            if not t.tiene_solucion:
                 continue
-            enriched = enrich_resolution(
-                titulo=titulo,
+            # ADR-0012: se indexa la solución original anonimizada, sin plantillas.
+            text, meta = construir_registro_ticket(
+                ticket_id=t.ticket_id,
+                titulo=t.titulo_anon or "",
                 solucion=t.solucion_anon,
                 categoria=t.categoria_top9,
-                ticket_id=t.ticket_id,
-                force=is_kyocera_cluster and not t.tiene_solucion,
+                split=t.split,
+                min_solucion_chars=self.settings.rag_min_solucion_chars,
             )
-            solucion = enriched.solucion[:SOLUCION_META_MAX]
-            if enriched.enriched:
-                enriched_count += 1
-            text = f"{titulo}\n{solucion}"
             texts.append(text)
             ids.append(t.ticket_id)
-            cache_keys.append(f"{t.ticket_id}:{CACHE_SUFFIX}" if enriched.enriched else t.ticket_id)
-            metadatas.append(
-                {
-                    "categoria": t.categoria_top9 or "",
-                    "split": t.split or "train",
-                    "titulo": titulo[:500],
-                    "solucion": solucion,
-                    "tipo": "ticket",
-                    "enriched": "true" if enriched.enriched else "false",
-                    "enrich_domain": enriched.domain or "",
-                }
-            )
+            cache_keys.append(t.ticket_id)
+            metadatas.append(meta)
 
         batch_size = self.settings.batch_size
         total = 0
         total_batches = (len(texts) + batch_size - 1) // batch_size
-        print(f"Resoluciones enriquecidas para índice: {enriched_count}/{len(texts)}")
+        rica = sum(1 for m in metadatas if m["solucion_rica"])
+        print(f"Tickets a indexar: {len(texts)} (solucion_rica true: {rica}, false: {len(texts) - rica})")
         for i in range(0, len(texts), batch_size):
             batch_num = i // batch_size + 1
             batch_texts = texts[i : i + batch_size]

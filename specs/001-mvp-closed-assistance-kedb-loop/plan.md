@@ -106,7 +106,7 @@ apps/api/src/pi_api/
 
 apps/worker/src/pi_worker/ # ARQ KEDB generation and evaluation jobs
 apps/pipeline/src/pi_pipeline/
-├── cli.py                 # extract, anonymize, ingest, embed, enrich-kyocera, full
+├── cli.py                 # extract, anonymize, ingest, embed, full
 └── ingest/                # pipeline.py (privacy gate, splits, embeddings), normalize.py
 web/src/
 ├── pages/                 # operator, WhatsApp (simulated intake), expert, Live Docs, dashboard
