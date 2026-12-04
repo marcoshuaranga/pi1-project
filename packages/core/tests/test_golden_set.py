@@ -244,7 +244,7 @@ def test_run_golden_evaluation_mide_recall_semantico_sin_contar_el_propio_ticket
     (tmp_path / "tickets_eval.json").write_text(json.dumps(tickets), encoding="utf-8")
 
     class FakeRag:
-        def retrieve(self, texto, categoria=None, excluir_ids=None):
+        def retrieve(self, texto, categoria=None, excluir_ids=None, solucion_origen=None):
             if texto == "ta":  # solo el propio ticket es de su categoría -> sin acierto semántico
                 todas = [sol("A", CAT_A), sol("x", CAT_B), sol("y", CAT_B)]
             else:

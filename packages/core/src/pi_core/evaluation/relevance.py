@@ -40,7 +40,11 @@ _TEXT_MAX = 1500
 
 class _Retriever(Protocol):
     def retrieve(
-        self, texto: str, categoria: str | None = None, excluir_ids: set[str] | None = None
+        self,
+        texto: str,
+        categoria: str | None = None,
+        excluir_ids: set[str] | None = None,
+        solucion_origen: str | None = None,
     ) -> list[Any]: ...
 
 
@@ -69,7 +73,11 @@ def build_relevance_pool(
             break
         t = evals[e["ticket_id"]]
         try:
-            candidatas = rag.retrieve(t["titulo_anon"], excluir_ids={e["ticket_id"]})[:k]
+            candidatas = rag.retrieve(
+                t["titulo_anon"],
+                excluir_ids={e["ticket_id"]},
+                solucion_origen=t.get("solucion_anon") or None,  # descarta copias GLPI del propio ticket
+            )[:k]
         except Exception:
             continue
         if len(candidatas) < k:

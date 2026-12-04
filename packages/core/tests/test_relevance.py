@@ -19,7 +19,7 @@ CAT = TOP9_CATEGORIES[0]
 
 
 class FakeRag:
-    def retrieve(self, texto, categoria=None, excluir_ids=None):
+    def retrieve(self, texto, categoria=None, excluir_ids=None, solucion_origen=None):
         propio = texto.replace("titulo ", "T")
         ids = [i for i in [propio, "r1", "r2", "r3", "r4", "r5"] if i not in (excluir_ids or ())]
         return [
@@ -145,7 +145,7 @@ def test_pool_solo_usa_split_eval_y_no_trunca_soluciones_largas(tmp_path):
     larga = "x" * 1200  # bajo _TEXT_MAX: debe llegar completa a la planilla
 
     class LongRag(FakeRag):
-        def retrieve(self, texto, categoria=None, excluir_ids=None):
+        def retrieve(self, texto, categoria=None, excluir_ids=None, solucion_origen=None):
             res = super().retrieve(texto, categoria, excluir_ids)
             res[0].solucion = larga
             return res

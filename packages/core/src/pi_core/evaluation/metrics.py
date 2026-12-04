@@ -80,9 +80,18 @@ class EvaluationFramework:
         out.write_text(json.dumps(result, indent=2), encoding="utf-8")
         return result
 
-    def _retrieve_con_y_sin_propio(self, texto: str, ticket_id: str, k: int = 5):
-        """Top-K tal cual (puede incluir al propio ticket) y top-K sin él (excluido antes de deduplicar)."""
-        return self.rag.retrieve(texto), self.rag.retrieve(texto, excluir_ids={ticket_id})
+    def _retrieve_con_y_sin_propio(
+        self, texto: str, ticket_id: str, solucion: str | None = None, k: int = 5
+    ):
+        """Top-K tal cual (puede incluir al propio ticket) y top-K sin él ni sus copias GLPI.
+
+        Las copias (mismo título base y misma solución, otro ID) cuentan como el propio ticket:
+        excluirlas antes de deduplicar evita inflar el Recall@5 semántico por categoría.
+        """
+        return (
+            self.rag.retrieve(texto),
+            self.rag.retrieve(texto, excluir_ids={ticket_id}, solucion_origen=solucion or None),
+        )
 
     def _load_relevance_experto(self) -> dict:
         """Recall@5 con juicio experto, si ya se calculó (scripts/build_relevance_set.py score)."""
@@ -147,7 +156,9 @@ class EvaluationFramework:
             # en vez de abortar toda la evaluación o mezclar un método de respaldo.
             try:
                 result = self.classifier.classify(texto)
-                soluciones, sin_propio = self._retrieve_con_y_sin_propio(texto, entry["ticket_id"])
+                soluciones, sin_propio = self._retrieve_con_y_sin_propio(
+                    texto, entry["ticket_id"], ticket.get("solucion_anon")
+                )
             except Exception:
                 logger.warning("Recuperación falló para ticket %s; se omite", entry["ticket_id"], exc_info=True)
                 errores_recuperacion += 1

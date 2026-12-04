@@ -24,9 +24,13 @@ class RAGAgent:
         self.top_k = top_k
 
     def retrieve(
-        self, texto: str, categoria: str | None = None, excluir_ids: set[str] | None = None
+        self,
+        texto: str,
+        categoria: str | None = None,
+        excluir_ids: set[str] | None = None,
+        solucion_origen: str | None = None,
     ) -> list[SolucionSugerida]:
-        return self._retriever().retrieve(texto, categoria, excluir_ids)
+        return self._retriever().retrieve(texto, categoria, excluir_ids, solucion_origen)
 
     def search_kedb(self, query: str, top_k: int = 10) -> list[SolucionSugerida]:
         return self._retriever().search_kedb(query, top_k)
