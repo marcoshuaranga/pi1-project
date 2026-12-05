@@ -24,7 +24,7 @@ export const DEFAULT_FLAGS: FeatureFlags = {
 export const FLAG_INFO: Record<FeatureName, { hu: string; titulo: string; descripcion: string }> = {
   e02_busqueda_kedb: { hu: "HU16", titulo: "Búsqueda directa en la KEDB", descripcion: "Buscador de artículos en el tablero." },
   e03_generacion_kedb: { hu: "HU08", titulo: "Generación de borradores KEDB", descripcion: "Botón y endpoint que generan borradores con el LLM." },
-  e03_ciclo_vida: { hu: "HU17", titulo: "Ciclo de vida de artículos", descripcion: "Cambio de estado de artículos desde el tablero." },
+  e03_ciclo_vida: { hu: "HU17", titulo: "Ciclo de vida de artículos", descripcion: "Cambio de estado de artículos desde la pantalla del Experto." },
   e04_nueva_solucion: { hu: "HU12", titulo: "Registro de nueva solución", descripcion: "Registrar una solución como candidata a la KEDB." },
   e05_tablero_coordinador: { hu: "HU15", titulo: "Tablero del coordinador", descripcion: "Métricas del coordinador." },
 };

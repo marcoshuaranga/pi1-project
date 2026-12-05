@@ -469,6 +469,7 @@ textarea {
     top: 0;
     bottom: 0;
     left: 0;
+    align-self: stretch;
     height: auto;
     display: flex;
     width: min(290px, 86vw);
@@ -503,7 +504,7 @@ textarea {
 
   .app-shell-collapsed .app-sidebar-heading {
     justify-content: space-between;
-    margin-top: 0;
+    margin-top: 24px;
   }
 
   .app-shell-collapsed .sidebar-collapse-button {

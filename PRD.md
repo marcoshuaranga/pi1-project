@@ -63,7 +63,7 @@ demostradas en producción:
 | HU12 ✅ | Registro de nueva solución  | HU06        | Hecha — entra como borrador KEDB candidato, valida campos y advierte posibles duplicados |
 | HU15    | Tablero del coordinador     | HU01, HU08b | Implementado en `web/`; métricas requieren evidencia etiquetada       |
 | HU16    | Búsqueda directa en la KEDB | HU06        | Implementada en API/UI                                                |
-| HU17    | Gestión del ciclo de vida   | HU10        | Implementada en API/UI                                                |
+| HU17    | Gestión del ciclo de vida   | HU10        | Implementada en API/UI (pantalla del Experto)                         |
 
 Las capacidades marcadas como adelantadas (`HU02`, `HU07`, `HU09`) y las
 capacidades implementadas en esta tabla forman parte del estado actual del

@@ -14,11 +14,13 @@ El backlog de Linear tiene HU que ya viven en el código pero siguen en Backlog 
 |---|---|---|
 | `e02_busqueda_kedb` | HU16 | Buscador del tablero y `GET /kedb/buscar` |
 | `e03_generacion_kedb` | HU08 | Botón y `POST /kedb/generate` |
-| `e03_ciclo_vida` | HU17 | Tabla de gestión y `PATCH .../ciclo-vida` (el `PATCH` de HU10 sigue activo) |
+| `e03_ciclo_vida` | HU17 | Panel de gestión en `/experto`, resumen "Cola de validación" en `/dashboard` y `PATCH .../ciclo-vida` (el `PATCH` de HU10 sigue activo) |
 | `e04_nueva_solucion` | HU12 | Formulario y rama `nueva_solucion` de `/feedback` y `/resolucion` |
 | `e05_tablero_coordinador` | HU15 | Indicadores y métricas del tablero, `GET /metrics/dashboard` |
 
 La ruta `/dashboard` y su entrada de menú solo se ocultan si HU15, HU16 y HU17 están apagadas a la vez, porque comparten página.
+
+_Actualizado el 2026-12-05:_ la gestión del ciclo de vida (HU17) pasó del tablero a `/experto`; en `/dashboard` queda solo el resumen de la cola con enlace al Experto.
 
 ## Qué NO se flaguea (y por qué)
 
