@@ -6,6 +6,7 @@ import App from "./App";
 import OperatorPage from "./pages/OperatorPage";
 import ExpertPage from "./pages/ExpertPage";
 import DashboardPage from "./pages/DashboardPage";
+import FeatureFlagsPage from "./pages/FeatureFlagsPage";
 import DocsPage from "./pages/DocsPage";
 import WhatsAppPage from "./pages/WhatsAppPage";
 import "./index.css";
@@ -16,9 +17,9 @@ function DashboardRoute() {
 }
 
 const router =createBrowserRouter([
-  {
   // Demo tipo WhatsApp Web: pantalla completa, fuera del shell del panel.
   { path: "/whatsapp", element: <WhatsAppPage /> },
+  {
     path: "/",
     element: <App />,
     children: [
@@ -28,6 +29,7 @@ const router =createBrowserRouter([
       { path: "kedb", element: <ExpertPage /> },
       { path: "docs", element: <DocsPage /> },
       { path: "dashboard", element: <DashboardRoute /> },
+      { path: "feature-flags", element: <FeatureFlagsPage /> },
     ],
   },
 ]);

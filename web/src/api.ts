@@ -385,6 +385,13 @@ export const api = {
 
   getFeatureFlags: () => request<Partial<FeatureFlags>>("/config/features"),
 
+  /** Habilita/deshabilita un flag en caliente; devuelve el estado vigente de todos. */
+  setFeatureFlag: (name: string, enabled: boolean) =>
+    request<FeatureFlags>(`/config/features/${name}`, { method: "PUT", body: JSON.stringify({ enabled }) }),
+
+  /** Descarta los cambios en caliente y vuelve a los valores del entorno. */
+  resetFeatureFlags: () => request<FeatureFlags>("/config/features", { method: "DELETE" }),
+
   /** `query` ya viene con su `?` (ver `queryDeFiltros` en lib/tablero.ts). */
   getDashboard: (query = "") => request<Record<string, unknown>>(`/metrics/dashboard${query}`),
 

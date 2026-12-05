@@ -123,7 +123,7 @@ export default function App() {
   };
 
   return (
-    <FeatureFlagsProvider flags={flags}>
+    <FeatureFlagsProvider flags={flags} onChange={(next) => setFlags({ ...DEFAULT_FLAGS, ...next })}>
     <PipelineNavContext.Provider value={value}>
       <div className={`app-shell ${sidebarCollapsed ? "app-shell-collapsed" : ""}`}>
         <a className="skip-link" href="#contenido">
@@ -203,6 +203,11 @@ export default function App() {
                 <span className="app-nav-arrow">›</span>
               </NavLink>
             )}
+            <NavLink to="/feature-flags" className={({ isActive }) => navClass(isActive)} onClick={() => setMobileNavOpen(false)}>
+              <span className="app-nav-icon">⚑</span>
+              <span>Feature flags</span>
+              <span className="app-nav-arrow">›</span>
+            </NavLink>
           </nav>
 
           <div className="app-sidebar-footer">

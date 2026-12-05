@@ -33,11 +33,34 @@ class FeatureFlags(BaseSettings):
 
 @lru_cache
 def get_flags() -> FeatureFlags:
+    """Flags base, leídos del entorno (sin overrides en caliente)."""
     return FeatureFlags()
+
+
+# Overrides en caliente (UI de administración): ganan sobre el entorno y se evalúan en cada request.
+_overrides: dict[str, bool] = {}
+
+
+def effective_flags() -> dict[str, bool]:
+    """Estado vigente de cada flag: override en caliente si existe, si no el valor del entorno."""
+    return {**get_flags().model_dump(), **_overrides}
+
+
+def set_flag(name: str, enabled: bool) -> dict[str, bool]:
+    """Enciende/apaga un flag sin reiniciar el servidor; un nombre desconocido es un error de programación."""
+    if name not in FeatureFlags.model_fields:
+        raise KeyError(f"Feature flag desconocido: {name}")
+    _overrides[name] = bool(enabled)
+    return effective_flags()
+
+
+def reset_overrides() -> None:
+    """Descarta los overrides en caliente y vuelve a los valores del entorno."""
+    _overrides.clear()
 
 
 def flag_enabled(name: str) -> bool:
     """Evalúa un flag por nombre; un nombre desconocido es un error de programación."""
     if name not in FeatureFlags.model_fields:
         raise KeyError(f"Feature flag desconocido: {name}")
-    return bool(getattr(get_flags(), name))
+    return effective_flags()[name]

@@ -20,10 +20,42 @@ export const DEFAULT_FLAGS: FeatureFlags = {
   e05_tablero_coordinador: true,
 };
 
+/** Etiquetas para la página de administración. */
+export const FLAG_INFO: Record<FeatureName, { hu: string; titulo: string; descripcion: string }> = {
+  e02_busqueda_kedb: { hu: "HU16", titulo: "Búsqueda directa en la KEDB", descripcion: "Buscador de artículos en el tablero." },
+  e03_generacion_kedb: { hu: "HU08", titulo: "Generación de borradores KEDB", descripcion: "Botón y endpoint que generan borradores con el LLM." },
+  e03_ciclo_vida: { hu: "HU17", titulo: "Ciclo de vida de artículos", descripcion: "Cambio de estado de artículos desde el tablero." },
+  e04_nueva_solucion: { hu: "HU12", titulo: "Registro de nueva solución", descripcion: "Registrar una solución como candidata a la KEDB." },
+  e05_tablero_coordinador: { hu: "HU15", titulo: "Tablero del coordinador", descripcion: "Métricas del coordinador." },
+};
+
 const FeatureFlagsContext = createContext<FeatureFlags>(DEFAULT_FLAGS);
 
-export function FeatureFlagsProvider({ flags, children }: { flags: FeatureFlags; children: ReactNode }) {
-  return <FeatureFlagsContext.Provider value={flags}>{children}</FeatureFlagsContext.Provider>;
+const SetFlagsContext = createContext<(flags: FeatureFlags) => void>(() => {});
+
+export function FeatureFlagsProvider({
+  flags,
+  onChange,
+  children,
+}: {
+  flags: FeatureFlags;
+  onChange?: (flags: FeatureFlags) => void;
+  children: ReactNode;
+}) {
+  return (
+    <SetFlagsContext.Provider value={onChange ?? (() => {})}>
+      <FeatureFlagsContext.Provider value={flags}>{children}</FeatureFlagsContext.Provider>
+    </SetFlagsContext.Provider>
+  );
+}
+
+export function useFlags(): FeatureFlags {
+  return useContext(FeatureFlagsContext);
+}
+
+/** Publica el estado vigente (tras editar un flag) para que menú y páginas reaccionen sin recargar. */
+export function useSetFlags() {
+  return useContext(SetFlagsContext);
 }
 
 export function useFeature(name: FeatureName): boolean {

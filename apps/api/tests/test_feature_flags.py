@@ -2,7 +2,7 @@
 
 import pytest
 
-from pi_core.feature_flags import FeatureFlags, flag_enabled, get_flags
+from pi_core.feature_flags import FeatureFlags, flag_enabled, get_flags, reset_overrides
 
 FLAGS = (
     "e02_busqueda_kedb",
@@ -25,6 +25,7 @@ def apagar(monkeypatch):
     yield _apagar
     monkeypatch.undo()
     get_flags.cache_clear()
+    reset_overrides()
 
 
 def test_todos_los_flags_encendidos_por_defecto(api_client):
@@ -82,3 +83,20 @@ def test_validacion_hu10_sigue_activa_con_ciclo_vida_apagado(api_client, apagar)
     res = api_client.patch("/kedb/articulos/NO-EXISTE", json={"estado": "validado"})
     assert res.status_code == 404
     assert res.json()["detail"] != "feature_deshabilitada"
+
+
+def test_flag_se_cambia_en_caliente_por_api(api_client):
+    try:
+        res = api_client.put("/config/features/e05_tablero_coordinador", json={"enabled": False})
+        assert res.status_code == 200
+        assert res.json()["e05_tablero_coordinador"] is False
+        assert api_client.get("/metrics/dashboard").json()["detail"] == "feature_deshabilitada"
+        api_client.put("/config/features/e05_tablero_coordinador", json={"enabled": True})
+        assert api_client.get("/config/features").json()["e05_tablero_coordinador"] is True
+    finally:
+        reset_overrides()
+
+
+def test_flag_desconocido_en_api_responde_404(api_client):
+    res = api_client.put("/config/features/e99_inexistente", json={"enabled": False})
+    assert res.status_code == 404
