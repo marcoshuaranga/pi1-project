@@ -53,3 +53,22 @@ export function duplicadoDeError(err: unknown): { mensaje: string; similares: Si
   }
   return null;
 }
+
+const TEXTO_TICKET_PREFIX = "ticket-texto:";
+
+/** Guarda el texto original de un ticket (localStorage: lo comparten pestañas y rutas, p. ej. la demo /whatsapp y el panel). */
+export function guardarTextoTicket(ticketId: string, texto: string) {
+  try {
+    localStorage.setItem(TEXTO_TICKET_PREFIX + ticketId, texto);
+  } catch {
+    /* sin almacenamiento disponible: el panel simplemente no mostrará el texto */
+  }
+}
+
+export function leerTextoTicket(ticketId: string): string | null {
+  try {
+    return localStorage.getItem(TEXTO_TICKET_PREFIX + ticketId);
+  } catch {
+    return null;
+  }
+}

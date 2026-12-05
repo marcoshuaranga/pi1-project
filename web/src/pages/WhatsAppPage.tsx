@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { api, newTicketId, processTicketViaWs, type PipelineWsEvent, type TicketResponse } from "../api";
-import { formatPorcentaje, mensajeDeError } from "../lib/operador";
+import { formatPorcentaje, guardarTextoTicket, mensajeDeError } from "../lib/operador";
 
 /**
  * Demo tipo «WhatsApp Web» del canal de entrada (ruta pública /whatsapp, fuera del
@@ -186,6 +186,8 @@ export default function WhatsAppPage() {
   const [ticket, setTicket] = useState<TicketResponse | null>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // El backend registra el ticket (pendiente) al recibir el primer evento del pipeline.
+  const [ticketEnBackend, setTicketEnBackend] = useState(false);
   const ultimoTexto = useRef("");
   const pasoActivoRef = useRef(0);
   const [steps, setSteps] = useState<StepState[]>(PIPELINE_STEPS.map(() => "pendiente"));
@@ -269,6 +271,7 @@ export default function WhatsAppPage() {
     setTicket(null);
     setTicketId(null);
     setError(null);
+    setTicketEnBackend(false);
     pasoActivoRef.current = 0;
     setSteps(PIPELINE_STEPS.map(() => "pendiente"));
     setEventos([]);
@@ -277,6 +280,7 @@ export default function WhatsAppPage() {
 
   const onPipelineEvent = (evento: PipelineWsEvent) => {
     if (!evento.agente || !evento.tipo) return;
+    setTicketEnBackend(true);
     setEventos((current) => [...current, { time: horaActual(), agente: evento.agente!, tipo: evento.tipo! }].slice(-12));
     const idx = PIPELINE_STEPS.findIndex((s) => s.agente === evento.agente);
     if (idx < 0) return;
@@ -313,6 +317,8 @@ export default function WhatsAppPage() {
     ultimoTexto.current = texto;
     resetPipeline();
     const id = newTicketId();
+    // El panel (/tickets/:id) muestra el texto original aunque se abra en otra pestaña.
+    guardarTextoTicket(id, texto);
     setTicketId(id);
     setStage("procesando");
     setSteps(PIPELINE_STEPS.map((_, i) => (i === 0 ? "activo" : "pendiente")));
@@ -373,6 +379,7 @@ export default function WhatsAppPage() {
     setSteps(PIPELINE_STEPS.map(() => "listo"));
     setTicket(resultado);
     setTicketId(resultado.ticket_id);
+    guardarTextoTicket(resultado.ticket_id, texto);
 
     await botSay([resumenTicket(resultado)]);
     await ofrecerSolucion(resultado, 0);
@@ -661,9 +668,9 @@ export default function WhatsAppPage() {
                         ? "El ticket no se pudo procesar"
                         : "Esperando el mensaje del usuario"}
                 </p>
-                {ticket ? (
+                {ticketId && (ticket || ticketEnBackend) ? (
                   <a
-                    href={`/tickets/${ticket.ticket_id}`}
+                    href={`/tickets/${ticket?.ticket_id ?? ticketId}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 flex w-full items-center justify-center gap-1 rounded-full bg-[#00a884] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#008069]"

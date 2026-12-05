@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, newTicketId, processTicketViaWs, subscribePipelineWs, TicketResponse } from "../api";
 import { usePipelineNavGuard } from "../App";
+import { guardarTextoTicket, leerTextoTicket } from "../lib/operador";
 
 export const STEPS = [
   "C1 Anonimización",
@@ -154,6 +155,7 @@ export function usePipelineSession() {
     abortRef.current = ac;
 
     writePending({ ticketId, texto: text, startedAt: Date.now(), activeStep: 0 });
+    guardarTextoTicket(ticketId, text);
     setHistory(pushHistory({ ticketId, texto: text, startedAt: Date.now() }));
 
     setLoading(true);
@@ -327,7 +329,7 @@ export function usePipelineSession() {
     // ticket's text was there before — clear it when this ticket has none
     // recorded locally (e.g. opened fresh from "Tickets recientes").
     const pending = readPending(routeTicketId);
-    setTexto(pending?.texto ?? "");
+    setTexto(pending?.texto ?? leerTextoTicket(routeTicketId) ?? "");
 
     const ac = new AbortController();
     resumeAbortRef.current = ac;
