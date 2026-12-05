@@ -46,3 +46,6 @@ Thumbs.db
 
 # Other
 .codeboarding
+
+# Salidas temporales de Playwright MCP
+.playwright-mcp/
