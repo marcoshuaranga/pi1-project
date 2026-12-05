@@ -157,15 +157,18 @@ export default function App() {
             </button>
           </div>
           <nav className="app-nav" aria-label="Navegación principal">
-            <NavLink
-              to="/whatsapp"
-              className={({ isActive }) => navClass(isActive)}
+            {/* La demo de WhatsApp vive fuera del panel: se abre en su propia pestaña. */}
+            <a
+              href="/whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={navClass(false)}
               onClick={() => setMobileNavOpen(false)}
             >
               <span className="app-nav-icon">◉</span>
-              <span>WhatsApp</span>
-              <span className="app-nav-arrow">›</span>
-            </NavLink>
+              <span>Demo WhatsApp</span>
+              <span className="app-nav-arrow">↗</span>
+            </a>
             <NavLink
               to="/"
               className={() =>
