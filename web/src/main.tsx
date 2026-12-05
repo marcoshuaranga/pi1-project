@@ -17,12 +17,13 @@ function DashboardRoute() {
 
 const router =createBrowserRouter([
   {
+  // Demo tipo WhatsApp Web: pantalla completa, fuera del shell del panel.
+  { path: "/whatsapp", element: <WhatsAppPage /> },
     path: "/",
     element: <App />,
     children: [
       { index: true, element: <OperatorPage /> },
       { path: "tickets/:ticketId", element: <OperatorPage /> },
-      { path: "whatsapp", element: <WhatsAppPage /> },
       { path: "experto", element: <ExpertPage /> },
       { path: "kedb", element: <ExpertPage /> },
       { path: "docs", element: <DocsPage /> },
