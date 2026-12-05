@@ -119,13 +119,15 @@ def test_ie3_with_only_drafts_keeps_validated_measure_unavailable(universo_ie3):
     assert ie3["con_borradores"]["valor"] == 1
 
 
-def test_dashboard_excluye_obsoletos_del_reparto_por_categoria(universo_ie3):
+def test_dashboard_cuenta_solo_vigentes_en_total_y_reparto_por_categoria(universo_ie3):
     client, crear_articulo = universo_ie3
     crear_articulo("K1", KedbEstado.BORRADOR, ["T1"])
     crear_articulo("K2", KedbEstado.OBSOLETO, ["T3"])
     crear_articulo("K3", KedbEstado.VALIDADO, ["T5"])
+    crear_articulo("K4", KedbEstado.ARCHIVADO, ["T2"])
 
     cobertura = client.get("/metrics/dashboard").json()["cobertura_kedb"]
 
     assert cobertura["por_categoria"] == {"General": 2}
-    assert cobertura["total_articulos"] == 3
+    assert cobertura["total_articulos"] == 2
+    assert cobertura["validados"] + cobertura["borradores"] == cobertura["total_articulos"]

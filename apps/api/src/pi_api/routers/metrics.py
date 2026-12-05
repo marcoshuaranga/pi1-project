@@ -139,8 +139,10 @@ async def get_dashboard(
         articulos = [a for a in articulos if a.fecha_generacion.date() <= hasta]
 
     por_estado = Counter(a.estado.value for a in articulos)
-    # Los obsoletos (borradores rechazados o retirados) no forman parte del reparto vigente.
-    por_categoria = Counter(a.categoria for a in articulos if a.estado.value != "obsoleto")
+    # Solo cuentan los vigentes: obsoletos (rechazados o retirados) y archivados quedan fuera
+    # tanto del total como del reparto por categoría.
+    vigentes = [a for a in articulos if a.estado.value in ("borrador", "validado")]
+    por_categoria = Counter(a.categoria for a in vigentes)
 
     processed = Path(settings.data_processed_path)
     tickets_path = processed / "tickets_all.json"
@@ -167,7 +169,7 @@ async def get_dashboard(
 
     return {
         "cobertura_kedb": {
-            "total_articulos": len(articulos),
+            "total_articulos": len(vigentes),
             "validados": por_estado.get("validado", 0),
             "borradores": por_estado.get("borrador", 0),
             "por_categoria": dict(por_categoria.most_common(10)),
