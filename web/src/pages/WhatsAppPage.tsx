@@ -199,6 +199,9 @@ export default function WhatsAppPage() {
   const aliveRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
   const nextId = useRef(1);
+  // «Reiniciar demo» invalida los flujos async en curso (botSay, pipeline) sin esperar a que terminen.
+  const sesionRef = useRef(0);
+  const vigente = (sesion: number) => aliveRef.current && sesionRef.current === sesion;
 
   // Título propio de la pestaña: la demo se abre aparte del panel.
   useEffect(() => {
@@ -234,23 +237,25 @@ export default function WhatsAppPage() {
   /** El asistente «escribe» y envía cada texto con una pausa natural. */
   const botSay = useCallback(
     async (texts: string[], nextChips: Chip[] = []) => {
+      const sesion = sesionRef.current;
       setChips([]);
       for (const text of texts) {
-        if (!aliveRef.current) return;
+        if (!vigente(sesion)) return;
         setTyping(true);
         await sleep(Math.min(600 + text.length * 8, 1600));
-        if (!aliveRef.current) return;
+        if (!vigente(sesion)) return;
         setTyping(false);
         markUserRead();
         push("bot", text);
         await sleep(250);
       }
-      if (aliveRef.current) setChips(nextChips);
+      if (vigente(sesion)) setChips(nextChips);
     },
     [push]
   );
 
   const saludar = useCallback(async () => {
+    const sesion = sesionRef.current;
     setStage("saludo");
     await botSay(
       [
@@ -259,7 +264,7 @@ export default function WhatsAppPage() {
       ],
       EJEMPLOS
     );
-    if (aliveRef.current) setStage("esperando_problema");
+    if (vigente(sesion)) setStage("esperando_problema");
   }, [botSay]);
 
   useEffect(() => {
@@ -314,6 +319,7 @@ export default function WhatsAppPage() {
   };
 
   const procesarProblema = async (texto: string) => {
+    const sesion = sesionRef.current;
     ultimoTexto.current = texto;
     resetPipeline();
     const id = newTicketId();
@@ -323,7 +329,7 @@ export default function WhatsAppPage() {
     setStage("procesando");
     setSteps(PIPELINE_STEPS.map((_, i) => (i === 0 ? "activo" : "pendiente")));
     await botSay([`Gracias. Registré tu caso con el número *${id}* 🎫\nLo estoy analizando, dame unos segundos…`]);
-    if (!aliveRef.current) return;
+    if (!vigente(sesion)) return;
 
     setTyping(true);
     const ac = new AbortController();
@@ -335,7 +341,7 @@ export default function WhatsAppPage() {
     // y uno genérico si la misma etapa tarda más de un intervalo.
     let ultimoAviso = -1;
     const avisos = setInterval(() => {
-      if (!aliveRef.current) return;
+      if (!vigente(sesion)) return;
       const paso = pasoActivoRef.current;
       push("bot", paso === ultimoAviso ? AVISO_ESPERA : AVISOS_PROGRESO[paso]);
       ultimoAviso = paso;
@@ -350,7 +356,7 @@ export default function WhatsAppPage() {
       });
     } catch (e) {
       wsVigente = false;
-      if (!aliveRef.current || (e instanceof DOMException && e.name === "AbortError")) {
+      if (!vigente(sesion) || (e instanceof DOMException && e.name === "AbortError")) {
         clearInterval(avisos);
         return;
       }
@@ -360,7 +366,7 @@ export default function WhatsAppPage() {
         resultado = await api.submitTicket(texto);
       } catch (err) {
         clearInterval(avisos);
-        if (!aliveRef.current) return;
+        if (!vigente(sesion)) return;
         const detalle = mensajeDeError(err);
         setTyping(false);
         setError(detalle);
@@ -374,7 +380,7 @@ export default function WhatsAppPage() {
       }
     }
     clearInterval(avisos);
-    if (!aliveRef.current) return;
+    if (!vigente(sesion)) return;
     setTyping(false);
     setSteps(PIPELINE_STEPS.map(() => "listo"));
     setTicket(resultado);
@@ -472,6 +478,7 @@ export default function WhatsAppPage() {
   };
 
   const reiniciar = () => {
+    sesionRef.current++;
     abortRef.current?.abort();
     setMessages([]);
     setChips([]);
