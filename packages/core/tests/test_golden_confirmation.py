@@ -142,6 +142,14 @@ def test_each_row_dropdown_matches_its_original_label(tmp_path):
         assert por_celda[f"H{r}"] == compatible_categories(etiqueta)
 
 
+def test_dropdown_formula_has_no_leading_equals(tmp_path):
+    # En el XML de OOXML la fórmula de una lista no lleva «=»; con «=» Excel no muestra la lista.
+    out, _ = export_confirmation(_setup(tmp_path))
+    ws = load_workbook(out)["confirmacion"]
+    assert ws.data_validations.dataValidation
+    assert all(not dv.formula1.startswith("=") for dv in ws.data_validations.dataValidation)
+
+
 # --- importación ----------------------------------------------------------------------------
 
 

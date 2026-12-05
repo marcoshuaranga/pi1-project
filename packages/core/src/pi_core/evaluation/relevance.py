@@ -140,7 +140,7 @@ def _workbook(items: list[dict[str, Any]], shuffle_seed: int) -> Workbook:
     opciones.sheet_state = "hidden"
     dv = DataValidation(
         type="list",
-        formula1=f"=opciones!$A$1:$A${len(_OPCIONES)}",
+        formula1=f"opciones!$A$1:$A${len(_OPCIONES)}",
         allow_blank=True,
         showErrorMessage=True,
     )

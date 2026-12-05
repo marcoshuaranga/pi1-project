@@ -127,7 +127,7 @@ def _new_annotation_workbook(rows: list[dict[str, Any]], shuffle_seed: int) -> W
     last_row = len(order) + 1
     dv = DataValidation(
         type="list",
-        formula1=f"=categorias!$A$1:$A${len(GOLDEN_CATEGORIES)}",
+        formula1=f"categorias!$A$1:$A${len(GOLDEN_CATEGORIES)}",
         allow_blank=True,
         showErrorMessage=True,
     )

@@ -181,7 +181,7 @@ def build_confirmation_workbook(rows: list[dict[str, Any]]) -> Workbook:
             for j, o in enumerate(opts, start=1):
                 lists.cell(row=j, column=col, value=o)
             letter = lists.cell(row=1, column=col).column_letter
-            list_ref[opts] = f"={_LISTS_SHEET}!${letter}$1:${letter}${len(opts)}"
+            list_ref[opts] = f"{_LISTS_SHEET}!${letter}$1:${letter}${len(opts)}"
         ws.cell(row=i, column=_CONFIRMADA_COL).fill = _YELLOW
         ws.cell(row=i, column=_COMENTARIO_COL).fill = _YELLOW
     lists.sheet_state = "hidden"
