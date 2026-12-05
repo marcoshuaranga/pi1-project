@@ -112,3 +112,20 @@ def test_rejecting_a_draft_does_not_touch_published_projections(api_client, monk
     assert rejected.json()["estado"] == KedbEstado.OBSOLETO.value
     assert publisher.published == []
     assert publisher.unpublished == []
+
+
+def test_hu17_ca3_no_se_puede_eliminar_un_articulo_referenciado(api_client, monkeypatch, tmp_path):
+    """No existe ruta de borrado: DELETE se rechaza y el artículo conserva sus tickets fuente.
+    El único retiro posible es archivarlo (transición del ciclo de vida)."""
+    store = _seed_store(tmp_path)
+    monkeypatch.setattr("pi_api.routers.kedb.get_store", lambda: store)
+    monkeypatch.setattr("pi_api.routers.kedb.get_publisher", lambda: NoopPublisher())
+    api_client.patch("/kedb/articulos/KEDB-CONTRACT-001", json={"estado": "validado"})
+
+    response = api_client.delete("/kedb/articulos/KEDB-CONTRACT-001")
+
+    assert response.status_code in (404, 405)
+    after = api_client.get("/kedb/articulos/KEDB-CONTRACT-001")
+    assert after.status_code == 200
+    assert after.json()["estado"] == KedbEstado.VALIDADO.value
+    assert after.json()["tickets_fuente"] == ["SOURCE-001", "SOURCE-002"]

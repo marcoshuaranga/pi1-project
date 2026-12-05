@@ -117,3 +117,34 @@ def test_prioridad_sin_factores_llega_vacia_y_la_ui_muestra_el_mensaje(api_clien
     body = api_client.post("/tickets", json={"texto": "Sin datos de prioridad"}).json()
 
     assert body["justificacion_prioridad"] == {}
+
+
+class OrchestratorConVariasSoluciones:
+    def process_ticket(self, texto: str) -> TicketResponse:
+        return TicketResponse(
+            ticket_id="TICKET-HU07-001",
+            categoria="Impresora Multifuncional",
+            confianza=0.91,
+            prioridad="Media",
+            soluciones=[
+                SolucionSugerida(
+                    articulo_o_ticket_id=f"SRC-{i}", score=score, tipo=tipo, titulo=f"Solución {i}"
+                )
+                for i, (score, tipo) in enumerate([(0.93, "kedb"), (0.41, "ticket"), (0.0, "ticket")])
+            ],
+        )
+
+
+def test_hu07_ca1_cada_solucion_sugerida_trae_su_similitud(api_client, monkeypatch):
+    """La interfaz presenta `score` como porcentaje (round(score * 100)); el contrato
+    garantiza que cada solución lo trae como número en [0, 1]."""
+    monkeypatch.setattr("pi_api.routers.tickets.get_orchestrator", OrchestratorConVariasSoluciones)
+
+    response = api_client.post("/tickets", json={"texto": "La impresora no imprime"})
+
+    soluciones = response.json()["soluciones"]
+    assert len(soluciones) == 3
+    for solucion in soluciones:
+        assert isinstance(solucion["score"], int | float)
+        assert 0.0 <= solucion["score"] <= 1.0
+    assert [round(s["score"] * 100) for s in soluciones] == [93, 41, 0]

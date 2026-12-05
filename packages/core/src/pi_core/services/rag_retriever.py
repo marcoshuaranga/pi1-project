@@ -145,10 +145,17 @@ class RAGRetriever:
         vector = self.embedder.embed_text(query, cache_key=f"search:{query[:100]}")
         try:
             results = search_validated_kedb(self.kedb, vector, top_k)
-            return self._parse_results(results, "kedb")
+            articulos = self._parse_results(results, "kedb")
         except Exception:
             logger.exception("Búsqueda KEDB falló")
             return []
+        # HU16: el orden por similitud descendente es parte del contrato, no del almacén.
+        return sorted(articulos, key=lambda solution: solution.score, reverse=True)
+
+    @staticmethod
+    def _similitud(distance: float) -> float:
+        """Distancia coseno (0..2) a similitud acotada a [0, 1] (HU07: nunca negativa)."""
+        return round(min(1.0, max(0.0, 1.0 - distance)), 3)
 
     @staticmethod
     def _parse_results(results: dict, tipo: str) -> list[SolucionSugerida]:
@@ -158,7 +165,7 @@ class RAGRetriever:
         return [
             SolucionSugerida(
                 articulo_o_ticket_id=doc_id,
-                score=round(1.0 - distance, 3),
+                score=RAGRetriever._similitud(distance),
                 tipo=tipo,
                 titulo=metadata.get("titulo"),
                 solucion=metadata.get("solucion"),

@@ -353,3 +353,38 @@ def test_retrieve_respeta_top_k_con_soluciones_distintas():
     agent = _agent(tickets, FakeCollection(raises=ValueError("sin kedb")), top_k=3)
 
     assert [s.articulo_o_ticket_id for s in agent.retrieve("x")] == ["t0", "t1", "t2"]
+
+
+class _KedbConDistancias:
+    """Colección KEDB que devuelve las distancias dadas, en el orden dado (sin ordenar)."""
+
+    def __init__(self, distancias: dict[str, float]):
+        self.distancias = distancias
+
+    def query(self, **kwargs):
+        ids = list(self.distancias)
+        return {
+            "ids": [ids],
+            "distances": [[self.distancias[i] for i in ids]],
+            "metadatas": [[{"titulo": f"Título {i}", "solucion": f"Sol {i}"} for i in ids]],
+        }
+
+
+def test_hu16_search_kedb_ordena_por_similitud_descendente():
+    kedb = _KedbConDistancias({"media": 0.4, "alta": 0.05, "baja": 0.9})
+    agent = _agent(FakeCollection(), kedb)
+
+    results = agent.search_kedb("vpn")
+
+    assert [r.articulo_o_ticket_id for r in results] == ["alta", "media", "baja"]
+    assert [r.score for r in results] == [0.95, 0.6, 0.1]
+
+
+def test_hu07_similitud_cercana_a_cero_se_acota_a_rango_presentable():
+    # Distancia coseno en [0, 2]: más allá de 1 la similitud sería negativa («-30 %»).
+    kedb = _KedbConDistancias({"casi-cero": 0.999, "cero": 1.0, "opuesto": 1.3})
+    agent = _agent(FakeCollection(), kedb)
+
+    scores = {r.articulo_o_ticket_id: r.score for r in agent.search_kedb("vpn")}
+
+    assert scores == {"casi-cero": 0.001, "cero": 0.0, "opuesto": 0.0}

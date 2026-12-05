@@ -49,6 +49,9 @@ Publication has two read projections: the Markdown Live Docs file and the
 - `GET /kedb/buscar?q=` (`q` at least 2 characters) returns `{query, results}` of
   validated articles only. If the vector store cannot apply the `estado` filter,
   results are filtered locally to `validado`.
+  Results are sorted by `score` descending, and an empty KEDB yields
+  `results: []` (HU16). `score` is `1 - cosine distance` clamped to `[0, 1]`, so a
+  near-zero similarity never shows as a negative percentage (HU07).
 - `GET /kedb/docs?estado=` lists Markdown projections; default `validado`, `todos`
   disables the filter.
 - `GET /kedb/docs/{articulo_id}` returns `{articulo_id, markdown}`; `404` for a
