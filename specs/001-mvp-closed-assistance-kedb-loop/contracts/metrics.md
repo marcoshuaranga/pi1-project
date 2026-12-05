@@ -42,8 +42,26 @@ Source of truth: `apps/api/src/pi_api/routers/metrics.py`,
 
 ## Dashboard
 
-`GET /metrics/dashboard?categoria=` returns operational coverage and
+`GET /metrics/dashboard?categoria=&desde=&hasta=` returns operational coverage and
 ticket/article summary. It reports current store contents, not evaluation evidence.
+All filters are optional; dates are `YYYY-MM-DD` and inclusive, and `desde` later
+than `hasta` is rejected with `422`. `categoria` is a case-insensitive substring
+match. Verified by `apps/api/tests/test_dashboard_filtros.py`,
+`test_dashboard_indicadores.py`, and `test_ie3_cobertura_recurrentes.py`.
+
+| Field | Meaning |
+| :--- | :--- |
+| `cobertura_kedb` | Current articles (`borrador` + `validado`), per-state counts and top categories; filtered by category and generation date. |
+| `tickets_procesados` | Processed tickets available to the instance; not filtered. |
+| `ie3_cobertura_recurrentes` | KEDB coverage over recurrent tickets; global, not filtered. |
+| `distribucion_prioridades` | Priority assigned to completed ticket sessions: `total`, `por_prioridad` (`Baja`, `Media`, `Alta`, `Crítica`), `porcentajes` (`null` when empty), `fuente`, `tipo_evidencia`, `sin_datos`. Filtered by category and the date the session was completed. |
+| `tendencia_recurrencia` | Monthly series over `tickets_all.json`: `periodicidad` (`mensual`), `serie` of `periodo` (`YYYY-MM`), `tickets`, `recurrentes`, `recurrencia`; plus `archivo`, `tipo_evidencia`, `sin_datos`. Filtered by category and opening date. |
+| `filtro_categoria`, `filtro_desde`, `filtro_hasta` | Echo of the applied filters. |
+| `sin_datos` | `true` when no KEDB article matches the filters; the two indicators above carry their own flag. |
+
+A ticket is recurrent when its normalized title already appeared earlier in the
+whole history (same rule as IE3); filters select which tickets are counted and do
+not redefine recurrence.
 
 ## Evidence rules
 
