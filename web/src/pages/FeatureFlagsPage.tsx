@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { FLAG_INFO, useFlags, useSetFlags, type FeatureName } from "../featureFlags";
 
@@ -6,15 +6,25 @@ export default function FeatureFlagsPage() {
   const flags = useFlags();
   const publish = useSetFlags();
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [toast, setToast] = useState<{ tipo: "success" | "error"; texto: string } | null>(null);
 
-  const run = async (key: string, action: () => Promise<Parameters<typeof publish>[0]>) => {
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(id);
+  }, [toast]);
+
+  const run = async (
+    key: string,
+    action: () => Promise<Parameters<typeof publish>[0]>,
+    exito: string
+  ) => {
     setBusy(key);
-    setError("");
     try {
       publish(await action());
+      setToast({ tipo: "success", texto: exito });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo actualizar el flag.");
+      setToast({ tipo: "error", texto: e instanceof Error ? e.message : "No se pudo actualizar el flag." });
     } finally {
       setBusy(null);
     }
@@ -23,7 +33,7 @@ export default function FeatureFlagsPage() {
   const names = Object.keys(FLAG_INFO) as FeatureName[];
 
   return (
-    <div>
+    <div className="max-w-6xl mx-auto p-4">
       <div className="navbar page-header bg-accent text-accent-content rounded-lg mb-4 px-4 shadow">
         <div className="page-header-title">
           <span className="text-lg font-semibold">Feature flags</span>
@@ -33,14 +43,12 @@ export default function FeatureFlagsPage() {
             type="button"
             className="btn btn-sm btn-neutral"
             disabled={busy !== null}
-            onClick={() => run("reset", api.resetFeatureFlags)}
+            onClick={() => run("reset", api.resetFeatureFlags, "Flags restablecidos a los valores del entorno.")}
           >
             Restablecer valores del entorno
           </button>
         </div>
       </div>
-
-      {error && <div className="alert alert-error mb-4">{error}</div>}
 
       <div className="card bg-base-100 shadow">
         <ul className="divide-y divide-base-300">
@@ -63,7 +71,13 @@ export default function FeatureFlagsPage() {
                     checked={flags[name]}
                     disabled={busy !== null}
                     aria-label={`${info.titulo}: ${flags[name] ? "deshabilitar" : "habilitar"}`}
-                    onChange={(e) => run(name, () => api.setFeatureFlag(name, e.target.checked))}
+                    onChange={(e) =>
+                      run(
+                        name,
+                        () => api.setFeatureFlag(name, e.target.checked),
+                        `${info.titulo}: ${e.target.checked ? "habilitado" : "deshabilitado"}.`
+                      )
+                    }
                   />
                 </label>
               </li>
@@ -72,8 +86,15 @@ export default function FeatureFlagsPage() {
         </ul>
       </div>
       <p className="text-sm opacity-70 mt-3">
-        Los cambios se aplican al instante, sin reiniciar. Se pierden al reiniciar la API (rige el entorno).
+        Los cambios se aplican al instante, sin reiniciar. Se guardan en SQLite y sobreviven a reinicios; «Restablecer» vuelve a los valores del entorno.
       </p>
+      {toast && (
+        <div className="toast toast-end toast-bottom z-50">
+          <div role="status" className={`alert ${toast.tipo === "success" ? "alert-success" : "alert-error"} text-sm`}>
+            {toast.texto}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

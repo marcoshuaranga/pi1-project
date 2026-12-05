@@ -100,3 +100,16 @@ def test_flag_se_cambia_en_caliente_por_api(api_client):
 def test_flag_desconocido_en_api_responde_404(api_client):
     res = api_client.put("/config/features/e99_inexistente", json={"enabled": False})
     assert res.status_code == 404
+
+
+def test_override_persiste_en_sqlite_y_sobrevive_a_la_cache(api_client):
+    from pi_core.feature_flags import effective_flags, set_flag
+
+    try:
+        set_flag("e04_nueva_solucion", False)
+        get_flags.cache_clear()  # simula un reinicio: el estado viene de SQLite, no de memoria
+        assert effective_flags()["e04_nueva_solucion"] is False
+        assert flag_enabled("e04_nueva_solucion") is False
+    finally:
+        reset_overrides()
+    assert flag_enabled("e04_nueva_solucion") is True

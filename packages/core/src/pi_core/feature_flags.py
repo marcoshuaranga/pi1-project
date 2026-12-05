@@ -9,9 +9,15 @@ Todos arrancan en ON (comportamiento actual); se apagan por entorno, p. ej.
 ``FEATURE_E05_TABLERO_COORDINADOR=false``.
 """
 
+import sqlite3
+from contextlib import contextmanager
+from datetime import UTC, datetime
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from pi_core.config import get_settings
 
 
 class FeatureFlags(BaseSettings):
@@ -37,26 +43,60 @@ def get_flags() -> FeatureFlags:
     return FeatureFlags()
 
 
-# Overrides en caliente (UI de administración): ganan sobre el entorno y se evalúan en cada request.
-_overrides: dict[str, bool] = {}
+# Overrides en caliente (UI de administración): ganan sobre el entorno, se persisten en SQLite
+# (misma base que la KEDB) y se leen en cada evaluación, así que valen para todos los procesos
+# y sobreviven a reinicios.
+_TABLE = """
+    CREATE TABLE IF NOT EXISTS feature_flag_overrides (
+        name TEXT PRIMARY KEY,
+        enabled INTEGER NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+"""
+
+
+@contextmanager
+def _conn():
+    path = Path(get_settings().kedb_db_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute(_TABLE)
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _overrides() -> dict[str, bool]:
+    with _conn() as conn:
+        rows = conn.execute("SELECT name, enabled FROM feature_flag_overrides").fetchall()
+    # Ignora filas de flags ya retirados del código.
+    return {name: bool(enabled) for name, enabled in rows if name in FeatureFlags.model_fields}
 
 
 def effective_flags() -> dict[str, bool]:
-    """Estado vigente de cada flag: override en caliente si existe, si no el valor del entorno."""
-    return {**get_flags().model_dump(), **_overrides}
+    """Estado vigente de cada flag: override persistido si existe, si no el valor del entorno."""
+    return {**get_flags().model_dump(), **_overrides()}
 
 
 def set_flag(name: str, enabled: bool) -> dict[str, bool]:
-    """Enciende/apaga un flag sin reiniciar el servidor; un nombre desconocido es un error de programación."""
+    """Enciende/apaga un flag sin reiniciar y lo persiste; un nombre desconocido es un error de programación."""
     if name not in FeatureFlags.model_fields:
         raise KeyError(f"Feature flag desconocido: {name}")
-    _overrides[name] = bool(enabled)
+    with _conn() as conn:
+        conn.execute(
+            "INSERT INTO feature_flag_overrides (name, enabled, updated_at) VALUES (?, ?, ?) "
+            "ON CONFLICT(name) DO UPDATE SET enabled = excluded.enabled, updated_at = excluded.updated_at",
+            (name, int(bool(enabled)), datetime.now(UTC).isoformat()),
+        )
     return effective_flags()
 
 
 def reset_overrides() -> None:
-    """Descarta los overrides en caliente y vuelve a los valores del entorno."""
-    _overrides.clear()
+    """Descarta los overrides persistidos y vuelve a los valores del entorno."""
+    with _conn() as conn:
+        conn.execute("DELETE FROM feature_flag_overrides")
 
 
 def flag_enabled(name: str) -> bool:
