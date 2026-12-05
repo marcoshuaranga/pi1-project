@@ -138,7 +138,12 @@ def _workbook(items: list[dict[str, Any]], shuffle_seed: int) -> Workbook:
     for o in _OPCIONES:
         opciones.append([o])
     opciones.sheet_state = "hidden"
-    dv = DataValidation(type="list", formula1=f"=opciones!$A$1:$A${len(_OPCIONES)}", allow_blank=True)
+    dv = DataValidation(
+        type="list",
+        formula1=f"=opciones!$A$1:$A${len(_OPCIONES)}",
+        allow_blank=True,
+        showErrorMessage=True,
+    )
     dv.error = "Responde Sí, No o No se puede juzgar"
     dv.add(f"G2:G{len(filas) + 1}")
     ws.add_data_validation(dv)

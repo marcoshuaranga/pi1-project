@@ -191,7 +191,7 @@ def build_confirmation_workbook(rows: list[dict[str, Any]]) -> Workbook:
         by_ref.setdefault(list_ref[tuple(compatible_categories(r["etiqueta_original_experto"]))], []).append(i)
     col_letter = ws.cell(row=1, column=_CONFIRMADA_COL).column_letter
     for ref, row_nums in by_ref.items():
-        dv = DataValidation(type="list", formula1=ref, allow_blank=True)
+        dv = DataValidation(type="list", formula1=ref, allow_blank=True, showErrorMessage=True)
         dv.error = "Elija una opción de la lista desplegable"
         dv.errorTitle = "Categoría no permitida"
         for n in row_nums:

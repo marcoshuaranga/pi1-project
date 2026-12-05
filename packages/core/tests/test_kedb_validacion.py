@@ -111,6 +111,15 @@ def test_export_deja_la_planilla_vacia_y_marca_la_muestra(entorno):
     assert {a.estado for a in store.list_all()} == {KedbEstado.BORRADOR}
 
 
+def test_export_activa_mensajes_de_error_en_las_listas(entorno):
+    store, tickets, processed = entorno
+    out, _, _ = exportar_planilla(store, tickets, processed)
+    validaciones = load_workbook(out)["Validación"].data_validations.dataValidation
+
+    assert validaciones  # decision y calificación
+    assert all(dv.showErrorMessage for dv in validaciones)
+
+
 def test_muestra_reparte_categorias_antes_de_repetir(tmp_path):
     from pi_core.services.kedb_validacion import FilaPlanilla, marcar_muestra
 

@@ -179,10 +179,20 @@ def construir_planilla(filas: list[FilaPlanilla], total_recurrentes: int) -> Wor
         )
     ultima = len(filas) + 1
 
-    dv_decision = DataValidation(type="list", formula1=f'"{",".join(DECISIONES)}"', allow_blank=False)
+    dv_decision = DataValidation(
+        type="list",
+        formula1=f'"{",".join(DECISIONES)}"',
+        allow_blank=False,
+        showErrorMessage=True,
+    )
     dv_decision.error = "Elija Validar, Rechazar o Sin revisar"
     dv_decision.errorTitle = "Decisión no permitida"
-    dv_nota = DataValidation(type="list", formula1='"1,2,3,4,5"', allow_blank=True)
+    dv_nota = DataValidation(
+        type="list",
+        formula1='"1,2,3,4,5"',
+        allow_blank=True,
+        showErrorMessage=True,
+    )
     dv_nota.error = "La calificación es un entero de 1 a 5"
     dv_nota.errorTitle = "Calificación no permitida"
     ws.add_data_validation(dv_decision)
