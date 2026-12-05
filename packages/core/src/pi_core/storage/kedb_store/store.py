@@ -347,6 +347,17 @@ class KedbStore:
                 (ticket_id, error, datetime.now(UTC).isoformat()),
             )
 
+    def list_completed_ticket_sessions(self) -> list[tuple[TicketResponse, datetime]]:
+        """HU15: tickets que terminaron el pipeline, con la fecha en que se completaron."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT payload, updated_at FROM ticket_sessions WHERE status = 'completado'"
+            ).fetchall()
+        return [
+            (TicketResponse.model_validate_json(row["payload"]), datetime.fromisoformat(row["updated_at"]))
+            for row in rows
+        ]
+
     def get_ticket_session(self, ticket_id: str) -> TicketStatusResponse | None:
         with self._conn() as conn:
             row = conn.execute(

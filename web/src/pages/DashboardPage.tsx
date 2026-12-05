@@ -13,6 +13,34 @@ import {
 } from "../lib/tablero";
 import { useJobRun } from "../useJobRun";
 
+interface DistribucionPrioridades {
+  total: number;
+  por_prioridad: Record<string, number>;
+  porcentajes: Record<string, number> | null;
+  tipo_evidencia: string;
+  sin_datos: boolean;
+}
+
+interface TendenciaRecurrencia {
+  periodicidad: string;
+  serie: { periodo: string; tickets: number; recurrentes: number; recurrencia: number }[];
+  tipo_evidencia: string;
+  sin_datos: boolean;
+}
+
+const CLASE_BARRA_PRIORIDAD: Record<string, string> = {
+  Baja: "bg-info",
+  Media: "bg-success",
+  Alta: "bg-warning",
+  Crítica: "bg-error",
+};
+
+/** "2026-04" → "abr. 2026" (mes del periodo AAAA-MM que devuelve la API). */
+const formatMes = (periodo: string) => {
+  const [anio, mes] = periodo.split("-").map(Number);
+  return new Date(anio, mes - 1, 1).toLocaleDateString("es-PE", { month: "short", year: "numeric" });
+};
+
 const MIN_BUSQUEDA = 2; // HU16 CA3: debe coincidir con `min_length` de GET /kedb/buscar
 const formatIe3Porcentaje = (valor: number) =>
   new Intl.NumberFormat("es-PE", {
@@ -147,6 +175,9 @@ export default function DashboardPage() {
   const ie3Num = Number(ie3?.numerador ?? 0);
   const ie3Archivo = ie3Universo?.archivo ? String(ie3Universo.archivo) : null;
   const porEstado = (e: string) => articulos.filter((a) => a.estado === e).length;
+  const prioridades = dashboard?.distribucion_prioridades as DistribucionPrioridades | undefined;
+  const tendencia = dashboard?.tendencia_recurrencia as TendenciaRecurrencia | undefined;
+  const maxPrioridad = Math.max(1, ...Object.values(prioridades?.por_prioridad ?? {}));
 
   return (
     <div className="max-w-5xl mx-auto p-4">
@@ -369,6 +400,133 @@ export default function DashboardPage() {
               </div>
             </section>
           )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 items-start">
+            <section className="card bg-base-100 shadow" aria-labelledby="prioridades-titulo" aria-busy={cargando}>
+              <div className={`card-body gap-3 p-4 !flex-none ${cargando && dashboard ? "opacity-60" : ""}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="prioridades-titulo" className="card-title text-sm">
+                    Distribución de prioridades
+                  </h2>
+                  {prioridades && (
+                    <span
+                      className={`badge badge-sm ${prioridades.tipo_evidencia === "medido" ? "badge-success" : "badge-warning"}`}
+                      title={explicarEvidencia(prioridades.tipo_evidencia)}
+                    >
+                      {prioridades.tipo_evidencia}
+                    </span>
+                  )}
+                </div>
+                {!prioridades ? (
+                  cargando ? (
+                    <div role="status" aria-label="Cargando prioridades" className="skeleton h-28" />
+                  ) : (
+                    <p className="text-sm opacity-80 m-0">Distribución no disponible.</p>
+                  )
+                ) : prioridades.sin_datos ? (
+                  <p className="text-sm opacity-80 m-0" role="status">
+                    No hay tickets atendidos en la categoría y el rango de fechas elegidos.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="space-y-2 text-sm list-none p-0 m-0" aria-label="Tickets por prioridad">
+                      {Object.entries(prioridades.por_prioridad).map(([prioridad, n]) => (
+                        <li key={prioridad} className="grid grid-cols-[4.5rem_1fr_6rem] items-center gap-2">
+                          <span>{prioridad}</span>
+                          <span className="h-3 rounded bg-base-200" aria-hidden="true">
+                            <span
+                              className={`block h-3 rounded ${CLASE_BARRA_PRIORIDAD[prioridad] ?? "bg-primary"}`}
+                              style={{ width: `${(n / maxPrioridad) * 100}%` }}
+                            />
+                          </span>
+                          <span className="text-right tabular-nums">
+                            {n.toLocaleString("es-PE")} ({formatPorcentaje(prioridades.porcentajes?.[prioridad] ?? 0)})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs opacity-80 m-0">
+                      Prioridad asignada por el sistema a {prioridades.total.toLocaleString("es-PE")} tickets atendidos,
+                      según la fecha de atención.
+                    </p>
+                  </>
+                )}
+              </div>
+            </section>
+
+            <section className="card bg-base-100 shadow" aria-labelledby="tendencia-titulo" aria-busy={cargando}>
+              <div className={`card-body gap-3 p-4 !flex-none ${cargando && dashboard ? "opacity-60" : ""}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="tendencia-titulo" className="card-title text-sm">
+                    Recurrencia por mes
+                  </h2>
+                  {tendencia && (
+                    <span
+                      className={`badge badge-sm ${tendencia.tipo_evidencia === "medido" ? "badge-success" : "badge-warning"}`}
+                      title={explicarEvidencia(tendencia.tipo_evidencia)}
+                    >
+                      {tendencia.tipo_evidencia}
+                    </span>
+                  )}
+                </div>
+                {!tendencia ? (
+                  cargando ? (
+                    <div role="status" aria-label="Cargando recurrencia" className="skeleton h-28" />
+                  ) : (
+                    <p className="text-sm opacity-80 m-0">Recurrencia no disponible.</p>
+                  )
+                ) : tendencia.sin_datos ? (
+                  <p className="text-sm opacity-80 m-0" role="status">
+                    No hay tickets del histórico en la categoría y el rango de fechas elegidos.
+                  </p>
+                ) : (
+                  <>
+                    <div className="overflow-x-auto max-h-72">
+                      <table className="table table-xs">
+                        <caption className="sr-only">Tickets y porcentaje de recurrencia por mes</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Mes</th>
+                            <th scope="col" className="text-right">
+                              Tickets
+                            </th>
+                            <th scope="col" className="text-right">
+                              Recurrentes
+                            </th>
+                            <th scope="col">Recurrencia</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {tendencia.serie.map((p) => (
+                            <tr key={p.periodo}>
+                              <td className="whitespace-nowrap">{formatMes(p.periodo)}</td>
+                              <td className="text-right tabular-nums">{p.tickets.toLocaleString("es-PE")}</td>
+                              <td className="text-right tabular-nums">{p.recurrentes.toLocaleString("es-PE")}</td>
+                              <td>
+                                <div className="flex items-center gap-2">
+                                  <span className="h-2 w-20 rounded bg-base-200" aria-hidden="true">
+                                    <span
+                                      className="block h-2 rounded bg-primary"
+                                      style={{ width: `${p.recurrencia * 100}%` }}
+                                    />
+                                  </span>
+                                  <span className="tabular-nums">{formatPorcentaje(p.recurrencia)}</span>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="text-xs opacity-80 m-0">
+                      Un ticket es recurrente si el mismo título ya apareció antes en el histórico, la misma regla que
+                      la cobertura. Se agrupa por fecha de apertura.
+                    </p>
+                  </>
+                )}
+              </div>
+            </section>
+          </div>
 
           <section className="card bg-base-100 shadow mb-4" aria-labelledby="evaluacion-titulo">
             <div className="card-body gap-3 p-4 !flex-none">

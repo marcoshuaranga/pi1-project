@@ -14,6 +14,7 @@ from pi_api.deps import require_feature
 from pi_core.config import get_settings
 from pi_core.schemas import MetricasEvaluacion
 from pi_core.services.ie3 import calcular_ie3 as _calcular_ie3
+from pi_core.services.tablero import distribucion_prioridades, tendencia_recurrencia
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
 
@@ -167,7 +168,22 @@ async def get_dashboard(
         fuente=tickets_path.name if tickets is not None else None,
     )
 
+    sesiones = [
+        (respuesta.categoria, respuesta.prioridad, fecha)
+        for respuesta, fecha in get_store().list_completed_ticket_sessions()
+    ]
+    prioridades = distribucion_prioridades(sesiones, categoria=categoria, desde=desde, hasta=hasta)
+    tendencia = tendencia_recurrencia(
+        tickets,
+        categoria=categoria,
+        desde=desde,
+        hasta=hasta,
+        fuente=tickets_path.name if tickets is not None else None,
+    )
+
     return {
+        "distribucion_prioridades": prioridades,
+        "tendencia_recurrencia": tendencia,
         "cobertura_kedb": {
             "total_articulos": len(vigentes),
             "validados": por_estado.get("validado", 0),
