@@ -35,10 +35,24 @@ evidencia congelada del Sprint 3 y no se vuelve a sobrescribir.
 
 `originales/`, `experto1.xlsx` y `experto2.xlsx` no se modifican.
 
+## Mediciones del golden set (185 tickets, 15 fuera de top-9)
+
+| Archivo | Fecha | Índice | F1 macro | Recall@5 exacto | Recall@5 por categoría |
+|---|---|---|---|---|---|
+| `../sprint3/evaluation_results_golden.json` | 2026-10-12 | openai, con plantillas | 0.8061 | 0.2216 | 0.9459 |
+| `evaluation_results_golden_2026-11-11.json` | 2026-11-11 | azure, con plantillas | 0.7850 | 0.1568 | 0.8541 |
+| `evaluation_results_golden_2026-12-04.json` | 2026-12-04 | azure, solución original (ADR-0012) | 0.8148 | 0.0919 | 0.9405 |
+
+La medición de noviembre (la que el README de `sprint3/` ya no contiene) está aquí. La del 4-dic se corrió con el
+árbol sucio (`arbol_limpio: false`: respaldo de KEDB sin versionar y restauración de `sprint3/` aún sin commit).
+El Recall@5 exacto cae porque el RAG ya solo sugiere tickets con `solucion_rica` (≥ 80 caracteres): el 63 % de los
+tickets del índice (36.450 de 57.749) no pueden aparecer en el Top-5, incluido el propio ticket consultado.
+
 ## Nota sobre el texto de las soluciones sugeridas
 
-El texto **no** se trunca en la planilla (tope de 1500 caracteres, nunca alcanzado). Las soluciones cortas del pool
-de octubre (mediana 29 caracteres) eran el texto original de GLPI; tras reconstruir el índice, Chroma devuelve la
-solución **enriquecida** (`pi_core.enrich.resolutions`: procedimiento genérico de Mesa de Ayuda + «Nota del ticket
-original»), con mediana de ~670 caracteres. El experto juzga lo que el sistema realmente muestra, pero el
-procedimiento genérico puede inflar la utilidad percibida; tenerlo en cuenta al interpretar el Recall@5 experto.
+Hasta el 1-dic el índice guardaba la solución **enriquecida** con plantillas (`pi_core.enrich.resolutions`, obsoleto por
+ADR-0012): contenido inventado que inflaba la utilidad percibida. Desde el 4-dic el texto es la solución original
+anonimizada y la planilla de relevancia muestra: columna «tipo» (Artículo KEDB / Ticket histórico), el texto recuperado
+tal cual (en artículos KEDB, su texto validado) y `util` con tres opciones: Sí / No / No se puede juzgar («No se puede
+juzgar» se reporta aparte y no cuenta como acierto). El respaldo de la planilla del 1-dic está en
+`golden_annotation/obsoleto_2026-12-01/`.

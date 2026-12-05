@@ -14,15 +14,18 @@ Reproducir (con `docker compose up -d` y los datos de `data/processed/` presente
 
 ```bash
 docker compose exec -T -e GIT_COMMIT=$(git rev-parse HEAD) -e GIT_DIRTY=$([ -n "$(git status --porcelain)" ] && echo 1 || echo 0) api \
-  uv run --no-sync python - < scripts/export_evaluation_evidence.py > docs/evidence/sprint3/evaluation_results_golden.json
+  uv run --no-sync python - < scripts/export_evaluation_evidence.py > docs/evidence/validacion/evaluation_results_golden_AAAA-MM-DD.json   # no sobrescribir sprint3/
 ```
 
-**Regeneración del 2026-11-11.** El índice Chroma se reconstruyó tras resetear los contenedores (57.749 tickets,
-proveedor de embeddings `azure`) y la colección `tickets` se recreó con `hnsw:search_ef=100` (con el default, 8
-consultas fallaban con `ef or M is too small`). Las cifras cambiaron respecto a la versión del 2026-10-11
-(F1 macro 0.8061 → **0.7850**; Recall@5 exacto 0.2216 → **0.1568**; Recall@5 por categoría 0.9459 → **0.8541**;
-Kappa 0.9242 sin cambio). No se aisló la causa: el código de retrieval cambió el 2026-10-30 (`6e4625e`) y los embeddings
-pasaron de `openai` a `azure`. Dos corridas consecutivas con el mismo índice dieron cifras idénticas.
+**Versión congelada.** `evaluation_results_golden.json` es la medición del 2026-10-12 (commit `ba63d4a`), restaurada tal
+cual a la versión de `526773e`: F1 macro 0.8061, Recall@5 exacto 0.2216, Recall@5 por categoría 0.9459. Las mediciones
+posteriores **no** se guardan aquí, sino en [`../validacion/`](../validacion/):
+
+- `evaluation_results_golden_2026-11-11.json` — regeneración del 11-nov tras reconstruir el índice Chroma (57.749 tickets,
+  embeddings `azure`, colección con `hnsw:search_ef=100`): F1 macro 0.7850, Recall@5 exacto 0.1568, por categoría 0.8541.
+  No se aisló la causa de la diferencia con octubre (el retrieval cambió en `6e4625e` y los embeddings pasaron de `openai`
+  a `azure`).
+- Las mediciones posteriores a ADR-0012 (índice sin plantillas) también están en `../validacion/`.
 
 La evaluación es determinista (no muestrea: recorre los 185 tickets del golden set, 15 más quedan fuera por
 `Fuera de top-9`); la semilla `42` solo gobernó el muestreo estratificado del golden set.
