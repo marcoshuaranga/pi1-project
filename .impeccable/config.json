@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-05T19:25:40.209Z",
+        "reason": "Agent decision: Inter is the incumbent font committed in DESIGN.md typography; polish preserves identity"
+      }
+    ]
+  }
+}
