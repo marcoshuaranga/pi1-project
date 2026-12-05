@@ -112,7 +112,7 @@ Paleta de dos mundos: el chrome navy-menta propio y los componentes daisyui (pri
 - **Violeta Operador** (`oklch(49.12% 0.3096 275.75)` claro / `oklch(65.69% 0.196 275.75)` oscuro): color `primary` de daisyui. Cabecera del puesto Operador, botones principales y enlaces de acción.
 
 ### Secondary
-- **Menta Señal** (#9ee7d2): marca "O", iconos de navegación, anillo de foco y borde activo del sidebar. Nunca como fondo de grandes áreas.
+- **Menta Señal** (#9ee7d2): marca "O", iconos de navegación, anillo de foco sobre superficies oscuras (en el lienzo claro el foco usa el primario, por contraste) y borde activo del sidebar. Nunca como fondo de grandes áreas.
 - **Verde Azulado Experto** (#0f766e claro / #115e59 oscuro): cabecera del puesto Experto KEDB.
 - **Grafito Coordinador** (#1f2a44 claro / #263353 oscuro): cabecera del puesto Coordinador.
 

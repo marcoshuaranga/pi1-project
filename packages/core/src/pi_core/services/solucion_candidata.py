@@ -56,7 +56,12 @@ def registrar_solucion_candidata(
     texto = validar_solucion(solucion)
     if not confirmar_duplicado:
         umbral = get_settings().umbral_duplicado_kedb
-        similares = [s for s in buscador.search_kedb(texto, top_k=3) if s.score >= umbral]
+        try:
+            candidatos = buscador.search_kedb(texto, top_k=3)
+        except Exception:
+            # HU12: el aviso de duplicados es orientativo; si la búsqueda falla, igual se registra.
+            candidatos = []
+        similares = [s for s in candidatos if s.score >= umbral]
         if similares:
             raise PosibleDuplicado(similares)
 

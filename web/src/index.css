@@ -291,6 +291,26 @@ textarea {
   outline-offset: 2px;
 }
 
+/* Sobre el lienzo claro el menta no llega a 3:1 (WCAG 1.4.11): el contenido usa el color primario. */
+.app-content .btn:focus-visible,
+.app-content .link:focus-visible,
+.app-content .input:focus-visible,
+.app-content .select:focus-visible,
+.app-content summary:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .app-content .btn:focus-visible,
+:root[data-theme="dark"] .app-content .link:focus-visible,
+:root[data-theme="dark"] .app-content .input:focus-visible,
+:root[data-theme="dark"] .app-content .select:focus-visible,
+:root[data-theme="dark"] .app-content summary:focus-visible,
+.app-content .page-header .btn:focus-visible,
+.app-content .page-header .select:focus-visible {
+  outline-color: #9ee7d2;
+}
+
 .skip-link {
   position: absolute;
   left: 8px;
@@ -458,6 +478,34 @@ textarea {
   color: #aebbd0;
 }
 
+/* Contraste AA: placeholder, error en claro y borde de campos en oscuro. */
+.app-content .input::placeholder {
+  color: #5b6577;
+  opacity: 1;
+}
+
+:root:not([data-theme="dark"]) .app-content .text-error {
+  color: #b91c1c;
+}
+
+:root[data-theme="dark"] .app-content .input::placeholder {
+  color: #aebbd0;
+}
+
+:root[data-theme="dark"] .app-content .input-bordered,
+:root[data-theme="dark"] .app-content .select-bordered {
+  border-color: #64779a;
+}
+
+.app-content h1,
+.app-content h2 {
+  text-wrap: balance;
+}
+
+.app-content p {
+  text-wrap: pretty;
+}
+
 @media (max-width: 900px) {
   .app-shell {
     display: block;
@@ -474,7 +522,8 @@ textarea {
     display: flex;
     width: min(290px, 86vw);
     transform: translateX(-105%);
-    box-shadow: 16px 0 40px rgba(4, 12, 27, .25);
+    visibility: hidden;
+    transition: transform .25s ease, visibility .25s;
   }
 
   .app-shell-collapsed .app-sidebar {
@@ -513,6 +562,8 @@ textarea {
 
   .app-sidebar-mobile-open {
     transform: translateX(0);
+    visibility: visible;
+    box-shadow: 16px 0 40px rgba(4, 12, 27, .25);
   }
 
   .app-nav-backdrop-visible {
@@ -570,7 +621,7 @@ textarea {
     align-items: center;
     gap: 7px;
     color: #9ee7d2;
-    font-size: .68rem;
+    font-size: .72rem;
     font-weight: 700;
   }
 
@@ -617,6 +668,20 @@ textarea {
 
   .alert {
     overflow-wrap: anywhere;
+  }
+
+  /* Objetivos táctiles de 44 px */
+  .app-content .btn,
+  .app-content .input,
+  .app-content .select {
+    height: auto;
+    min-height: 44px;
+  }
+
+  .app-mobile-header .mobile-menu-toggle,
+  .app-mobile-header .mobile-theme-toggle {
+    width: 44px;
+    height: 44px;
   }
 
   .card,

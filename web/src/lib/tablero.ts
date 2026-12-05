@@ -72,10 +72,13 @@ export function claseBadgeEstado(estado: string): string {
 
 /** C9: qué significa cada tipo de evidencia, para que el coordinador lea las métricas con contexto. */
 export const EXPLICACION_EVIDENCIA: Record<string, string> = {
-  medido: "Medido contra el golden set etiquetado por expertos.",
+  medido: "Conteo directo sobre los datos cargados en esta instancia.",
   objetivo: "Meta definida en el proyecto; todavía no es una medición.",
   proxy: "Estimación aproximada, sin etiquetado experto: úsala como orientación, no como resultado final.",
 };
+
+/** Solo las métricas de evaluación (F1, Recall@5) se miden contra etiquetas de expertos. */
+export const EVALUACION_MEDIDA = "Medido contra el golden set etiquetado por expertos.";
 
 export function explicarEvidencia(tipo: string): string {
   return EXPLICACION_EVIDENCIA[tipo] ?? EXPLICACION_EVIDENCIA.proxy;

@@ -22,10 +22,11 @@ export function useJobRun() {
       setStatus(queuedLabel);
       try {
         const enqueued = await enqueue();
-        setStatus(`Job ${enqueued.job_id} en cola — consultando cada 5s…`);
+        setStatus("En cola. Se consulta cada 5 segundos…");
         return await pollJob(enqueued.job_id, {
           signal: controller.signal,
-          onStatus: (job) => setStatus(`Job ${job.job_id}: ${job.status}`),
+          onStatus: (job) =>
+            setStatus(job.status === "in_progress" ? "En ejecución…" : "En cola. Se consulta cada 5 segundos…"),
         });
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return null;

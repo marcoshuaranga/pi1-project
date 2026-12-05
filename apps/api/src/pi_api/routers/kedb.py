@@ -158,7 +158,12 @@ async def get_doc(articulo_id: str):
 @router.get("/buscar", dependencies=[Depends(require_feature("e02_busqueda_kedb"))])
 async def buscar_kedb(q: str = Query(..., min_length=2)):
     """HU16 — semantic search on KEDB."""
-    results = await asyncio.to_thread(get_rag().search_kedb, q)
+    try:
+        results = await asyncio.to_thread(get_rag().search_kedb, q)
+    except Exception as error:
+        raise HTTPException(
+            status_code=503, detail="La búsqueda en la KEDB no está disponible. Intenta de nuevo."
+        ) from error
     return {"query": q, "results": [r.model_dump() for r in results]}
 
 

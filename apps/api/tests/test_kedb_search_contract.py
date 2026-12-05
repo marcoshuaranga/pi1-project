@@ -111,3 +111,17 @@ def test_hu07_ca2_similitud_cercana_a_cero_sin_valores_fuera_de_rango(api_client
 
     scores = {r["articulo_o_ticket_id"]: r["score"] for r in response.json()["results"]}
     assert scores == {"KEDB-CASI-CERO": 0.004, "KEDB-OPUESTO": 0.0}
+
+
+def test_hu16_fallo_del_almacen_no_se_disfraza_de_sin_resultados(api_client, monkeypatch):
+    rag = _rag_real({})
+
+    def caido(**kwargs):
+        raise RuntimeError("chroma caído")
+
+    rag.kedb.query = caido
+    monkeypatch.setattr("pi_api.routers.kedb.get_rag", lambda: rag)
+
+    response = api_client.get("/kedb/buscar", params={"q": "vpn"})
+
+    assert response.status_code == 503

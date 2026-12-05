@@ -147,8 +147,9 @@ class RAGRetriever:
             results = search_validated_kedb(self.kedb, vector, top_k)
             articulos = self._parse_results(results, "kedb")
         except Exception:
+            # Un fallo del almacén no es "sin resultados": quien llama decide cómo mostrarlo.
             logger.exception("Búsqueda KEDB falló")
-            return []
+            raise
         # HU16: el orden por similitud descendente es parte del contrato, no del almacén.
         return sorted(articulos, key=lambda solution: solution.score, reverse=True)
 

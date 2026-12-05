@@ -4,6 +4,7 @@ import { api, KedbArticulo, Solucion } from "../api";
 import { useFeature } from "../featureFlags";
 import { formatPorcentaje, mensajeDeError } from "../lib/operador";
 import {
+  EVALUACION_MEDIDA,
   explicarEvidencia,
   FILTROS_VACIOS,
   FiltrosTablero,
@@ -49,6 +50,31 @@ const formatIe3Porcentaje = (valor: number) =>
     maximumFractionDigits: 2,
   }).format(valor);
 
+const MAX_FUENTES = 10;
+
+/** HU16: cada resultado se abre para leer la solución y ver de qué tickets salió (trazabilidad N:1). */
+function ResultadoKedb({ resultado, articulo }: { resultado: Solucion; articulo?: KedbArticulo }) {
+  const solucion = resultado.solucion || articulo?.solucion;
+  const fuentes = articulo?.tickets_fuente ?? [];
+  return (
+    <details>
+      <summary className="cursor-pointer py-2">
+        {resultado.titulo || resultado.articulo_o_ticket_id} — similitud {formatPorcentaje(resultado.score)}
+      </summary>
+      <div className="space-y-2 pb-1">
+        <p className="whitespace-pre-line m-0">{solucion || "Este artículo no trae texto de solución."}</p>
+        <p className="text-xs opacity-80 m-0 break-words">
+          {fuentes.length > 0
+            ? `${fuentes.length.toLocaleString("es-PE")} tickets fuente: ${fuentes.slice(0, MAX_FUENTES).join(", ")}${
+                fuentes.length > MAX_FUENTES ? ` y ${(fuentes.length - MAX_FUENTES).toLocaleString("es-PE")} más` : ""
+              }`
+            : "Tickets fuente no disponibles."}
+        </p>
+      </div>
+    </details>
+  );
+}
+
 export default function DashboardPage() {
   const tableroOn = useFeature("e05_tablero_coordinador"); // HU15
   const busquedaOn = useFeature("e02_busqueda_kedb"); // HU16
@@ -63,6 +89,7 @@ export default function DashboardPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const jobRun = useJobRun();
+  const [recalculado, setRecalculado] = useState("");
 
   // HU15: el borrador del formulario se aplica al pulsar "Aplicar", no en cada tecla.
   const [borrador, setBorrador] = useState<FiltrosTablero>(FILTROS_VACIOS);
@@ -74,6 +101,7 @@ export default function DashboardPage() {
   const [searchResults, setSearchResults] = useState<Solucion[] | null>(null);
   const [searchError, setSearchError] = useState("");
   const [buscando, setBuscando] = useState(false);
+  const [terminoBuscado, setTerminoBuscado] = useState("");
 
   const categorias = useMemo(
     () => [...new Set(articulos.map((a) => a.categoria))].sort((a, b) => a.localeCompare(b)),
@@ -128,6 +156,7 @@ export default function DashboardPage() {
 
   const handleRecompute = async () => {
     setError("");
+    setRecalculado("");
     try {
       const done = await jobRun.run(() => api.enqueueEvaluacion(), "Encolando evaluación…");
       if (!done) return; // cancelled by a newer run or unmount
@@ -135,6 +164,7 @@ export default function DashboardPage() {
         throw new Error(done.error || "La evaluación falló en el worker");
       }
       await refresh();
+      setRecalculado(`Métricas recalculadas a las ${new Date().toLocaleTimeString("es-PE", { timeStyle: "short" })}.`);
     } catch (e) {
       setError(mensajeDeError(e));
     }
@@ -155,6 +185,7 @@ export default function DashboardPage() {
     try {
       const res = await api.searchKedb(termino);
       setSearchResults(res.results);
+      setTerminoBuscado(termino);
     } catch (e) {
       setSearchResults(null);
       setSearchError(mensajeDeError(e));
@@ -175,8 +206,22 @@ export default function DashboardPage() {
   const ie3Num = Number(ie3?.numerador ?? 0);
   const ie3Archivo = ie3Universo?.archivo ? String(ie3Universo.archivo) : null;
   const porEstado = (e: string) => articulos.filter((a) => a.estado === e).length;
+  // F5: la búsqueda solo mira validados; se avisa antes de que el usuario falle.
+  const sinValidados = !cargando && !artError && articulos.length > 0 && porEstado("validado") === 0;
+  const explicacionEvaluacion = tipoEvidencia === "medido" ? EVALUACION_MEDIDA : explicarEvidencia(tipoEvidencia);
   const prioridades = dashboard?.distribucion_prioridades as DistribucionPrioridades | undefined;
   const tendencia = dashboard?.tendencia_recurrencia as TendenciaRecurrencia | undefined;
+  const sinAplicar = JSON.stringify(borrador) !== JSON.stringify(filtros);
+  const filtroActivo = [
+    filtros.categoria && `categoría ${filtros.categoria}`,
+    filtros.desde && `desde ${filtros.desde}`,
+    filtros.hasta && `hasta ${filtros.hasta}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const porCategoria = Object.entries((cobertura?.por_categoria as Record<string, number>) ?? {}).sort(
+    (a, b) => b[1] - a[1]
+  );
   const maxPrioridad = Math.max(1, ...Object.values(prioridades?.por_prioridad ?? {}));
 
   return (
@@ -187,13 +232,6 @@ export default function DashboardPage() {
         </h1>
       </div>
 
-      <div aria-live="polite" role="status">
-        {jobRun.status && (
-          <div className="alert alert-info mb-4 text-sm">
-            <span>{jobRun.status}</span>
-          </div>
-        )}
-      </div>
       {error && (
         <div role="alert" className="alert alert-error mb-4 text-sm">
           <span>{error}</span>
@@ -251,30 +289,47 @@ export default function DashboardPage() {
                         {ie3Num.toLocaleString("es-PE")} de {ie3Den.toLocaleString("es-PE")} recurrentes
                         {!ie3Calculado && ie3Den > 0 ? " · aún no hay artículos validados" : ""}
                       </p>
+                      {porEstado("borrador") > 0 && (
+                        <Link className="btn btn-sm btn-primary mt-3" to="/experto">
+                          Validar {porEstado("borrador").toLocaleString("es-PE")} borradores
+                        </Link>
+                      )}
                     </div>
-                    <div>
-                      <p className="text-sm m-0">Validados + borradores</p>
-                      <p className="text-4xl font-bold m-0">
+                    <div className="rounded-lg border border-dashed border-base-300 p-3">
+                      <p className="text-sm m-0">Potencial, si el Experto aprobara todos los borradores</p>
+                      <p className="text-2xl font-bold m-0 opacity-80">
                         {typeof ie3Borradores?.valor === "number"
                           ? formatIe3Porcentaje(ie3Borradores.valor)
                           : "Sin datos"}
                       </p>
                       <p className="text-xs opacity-80 m-0">
                         {typeof ie3Borradores?.valor === "number"
-                          ? `${Number(ie3Borradores.numerador).toLocaleString("es-PE")} de ${Number(ie3Borradores.denominador).toLocaleString("es-PE")} recurrentes · potencial si se validan los borradores`
+                          ? `${Number(ie3Borradores.numerador).toLocaleString("es-PE")} de ${Number(ie3Borradores.denominador).toLocaleString("es-PE")} recurrentes · aún no es cobertura lograda`
                           : "Sin artículos generados"}
                       </p>
                     </div>
                   </div>
                   <p className="text-xs opacity-80 m-0">
+                    Un recurrente está cubierto si un artículo tiene como fuente un ticket con su mismo título. Es un
+                    conteo directo, sin etiquetado de expertos.
+                  </p>
+                  <p className="text-xs opacity-80 m-0">
                     Alcance: {Number(ie3Universo?.recurrentes ?? 0).toLocaleString("es-PE")} recurrentes entre los{" "}
-                    {Number(ie3Universo?.tickets_procesados ?? 0).toLocaleString("es-PE")} tickets procesados
-                    cargados en esta instancia{ie3Archivo ? ` (${ie3Archivo})` : ""}
+                    {Number(ie3Universo?.tickets_procesados ?? 0).toLocaleString("es-PE")} tickets cargados
                     {typeof ie3Universo?.recurrencia === "number"
-                      ? `, recurrencia ${formatPorcentaje(ie3Universo.recurrencia)}`
+                      ? ` (${formatIe3Porcentaje(ie3Universo.recurrencia)})`
                       : ""}
                     . No cambia con los filtros.
                   </p>
+                  <details className="text-xs">
+                    <summary className="cursor-pointer py-1">Por qué difiere de la cifra del estudio</summary>
+                    <p className="opacity-80 m-0">
+                      El 82.6 % del estudio se calculó por título exacto sobre los 96,000 tickets del histórico. Aquí
+                      solo se cuentan los tickets cargados en esta instancia
+                      {ie3Archivo ? ` (${ie3Archivo})` : ""}, y uno es recurrente si su título normalizado ya había
+                      aparecido antes.
+                    </p>
+                  </details>
                 </>
               )}
             </div>
@@ -289,9 +344,15 @@ export default function DashboardPage() {
             }}
           >
             <div className="card-body gap-3 p-4 !flex-none">
-              <h2 id="filtros-titulo" className="card-title text-sm">
-                Filtros
-              </h2>
+              <div>
+                <h2 id="filtros-titulo" className="card-title text-sm">
+                  Filtros del ciclo, prioridades y recurrencia
+                </h2>
+                <p className="text-xs opacity-80 m-0">
+                  Afectan a las tres secciones de abajo. La fecha es la de generación del artículo (ciclo), de atención
+                  (prioridades) y de apertura del ticket (recurrencia).
+                </p>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="form-control">
                   <span className="label-text text-xs mb-1">Categoría</span>
@@ -341,6 +402,9 @@ export default function DashboardPage() {
                   {errorRango}
                 </p>
               )}
+              <p className="text-xs m-0" role="status">
+                {sinAplicar ? "Hay cambios sin aplicar." : filtroActivo ? `Filtro activo: ${filtroActivo}.` : ""}
+              </p>
               <div className="flex gap-2">
                 <button type="submit" className="btn btn-sm btn-primary" disabled={Boolean(errorRango) || cargando}>
                   Aplicar
@@ -376,27 +440,38 @@ export default function DashboardPage() {
                 <h2 id="ciclo-kedb-titulo" className="card-title text-sm">
                   Del borrador a la sugerencia
                 </h2>
-                <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none p-0 m-0">
+                <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
                   <li className="rounded-lg border border-base-300 p-3">
                     <p className="text-xs opacity-80 m-0">1 · Generados desde tickets resueltos</p>
                     <p className="text-2xl font-bold m-0">{(cobertura?.total_articulos as number) ?? "—"}</p>
                     <p className="text-xs opacity-80 m-0">
                       {cobertura ? `${Number(cobertura.borradores ?? 0)} por validar` : "Sin cargar"}
                     </p>
+                    <Link className="link text-xs inline-block py-1" to="/experto">
+                      Abrir la cola de validación
+                    </Link>
                   </li>
                   <li className="rounded-lg border border-base-300 p-3">
                     <p className="text-xs opacity-80 m-0">2 · Validados por el Experto</p>
                     <p className="text-2xl font-bold m-0">{(cobertura?.validados as number) ?? "—"}</p>
                     <p className="text-xs opacity-80 m-0">
-                      {!cobertura ? "Sin cargar" : Number(cobertura.validados ?? 0) === 0 ? "Aún ninguno" : "Listos para publicar"}
+                      {!cobertura ? "Sin cargar" : Number(cobertura.validados ?? 0) === 0 ? "Aún ninguno: nada se sugiere todavía" : "Pueden aparecer como solución sugerida"}
                     </p>
                   </li>
-                  <li className="rounded-lg border border-base-300 p-3">
-                    <p className="text-xs opacity-80 m-0">3 · Reaparecen como solución sugerida</p>
-                    <p className="text-2xl font-bold m-0">{(cobertura?.validados as number) ?? "—"}</p>
-                    <p className="text-xs opacity-80 m-0">Solo los artículos validados</p>
-                  </li>
                 </ol>
+                {porCategoria.length > 0 && (
+                  <details className="text-sm">
+                    <summary className="cursor-pointer py-1">Artículos por categoría ({porCategoria.length})</summary>
+                    <ul className="list-none p-0 m-0 space-y-1">
+                      {porCategoria.map(([categoria, n]) => (
+                        <li key={categoria} className="flex justify-between gap-3">
+                          <span>{categoria}</span>
+                          <span className="tabular-nums">{n.toLocaleString("es-PE")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
             </section>
           )}
@@ -504,7 +579,7 @@ export default function DashboardPage() {
                               <td className="text-right tabular-nums">{p.recurrentes.toLocaleString("es-PE")}</td>
                               <td>
                                 <div className="flex items-center gap-2">
-                                  <span className="h-2 w-20 rounded bg-base-200" aria-hidden="true">
+                                  <span className="hidden sm:block h-2 w-20 rounded bg-base-200" aria-hidden="true">
                                     <span
                                       className="block h-2 rounded bg-primary"
                                       style={{ width: `${p.recurrencia * 100}%` }}
@@ -545,6 +620,18 @@ export default function DashboardPage() {
                   )}
                 </button>
               </div>
+              <div aria-live="polite" role="status" className="text-sm">
+                {jobRun.busy ? (
+                  <p className="flex flex-wrap items-center gap-2 m-0">
+                    <span>{jobRun.status}</span>
+                    <button type="button" className="btn btn-xs btn-ghost" onClick={jobRun.cancel}>
+                      Dejar de esperar
+                    </button>
+                  </p>
+                ) : (
+                  recalculado && <p className="m-0">{recalculado}</p>
+                )}
+              </div>
               {evalError && (
                 <div role="alert" className="alert alert-warning text-sm py-2">
                   <span>No se pudieron cargar las métricas: {evalError}</span>
@@ -562,23 +649,29 @@ export default function DashboardPage() {
                     <span>Muestra: {evaluacion.muestra_tickets as number} tickets</span>
                     <span
                       className={`badge badge-sm ${tipoEvidencia === "medido" ? "badge-success" : "badge-warning"}`}
-                      title={explicarEvidencia(tipoEvidencia)}
+                      title={explicacionEvaluacion}
                     >
                       {tipoEvidencia}
                     </span>
                   </div>
-                  <p className="text-xs opacity-80">
-                    F1 macro: acierto promedio del clasificador por categoría. Recall@5: proporción de consultas con
-                    una solución útil entre las 5 primeras sugeridas. Ambas van de 0 a 1; más alto es mejor.
-                  </p>
-                  <p className="text-xs opacity-80">{explicarEvidencia(tipoEvidencia)}</p>
-                  <p className="text-xs opacity-80">
-                    Dataset: {String(evaluacion.dataset ?? "desconocido")}
-                    {evaluacion.metodo ? ` · ${String(evaluacion.metodo)}` : ""}
-                    {evaluacion.fecha_calculo
-                      ? ` · calculado el ${new Date(String(evaluacion.fecha_calculo)).toLocaleDateString("es-PE", { dateStyle: "medium" })}`
-                      : ""}
-                  </p>
+                  <p className="text-xs opacity-80">{explicacionEvaluacion}</p>
+                  <details className="text-xs">
+                    <summary className="cursor-pointer py-1">Cómo se calcula</summary>
+                    <div className="space-y-1 opacity-80">
+                      <p className="m-0">F1 macro: acierto promedio del clasificador por categoría.</p>
+                      <p className="m-0">
+                        Recall@5: proporción de consultas que recuperan lo esperado entre las 5 primeras sugerencias.
+                        {evaluacion.metodo ? ` Método: ${String(evaluacion.metodo)}.` : ""}
+                      </p>
+                      <p className="m-0">Ambas van de 0 a 1; más alto es mejor.</p>
+                      <p className="m-0">
+                        Dataset: {String(evaluacion.dataset ?? "desconocido")}
+                        {evaluacion.fecha_calculo
+                          ? ` · calculado el ${new Date(String(evaluacion.fecha_calculo)).toLocaleDateString("es-PE", { dateStyle: "medium" })}`
+                          : ""}
+                      </p>
+                    </div>
+                  </details>
                 </div>
               ) : (
                 !evalError && (
@@ -598,6 +691,14 @@ export default function DashboardPage() {
             <h2 id="busqueda-titulo" className="card-title text-sm">
               Búsqueda directa KEDB (HU16)
             </h2>
+            {sinValidados && (
+              <p className="text-sm m-0">
+                La búsqueda solo mira artículos validados y todavía no hay ninguno.{" "}
+                <Link className="link" to="/experto">
+                  Validar borradores
+                </Link>
+              </p>
+            )}
             <form
               className="flex gap-2 flex-wrap"
               role="search"
@@ -627,13 +728,13 @@ export default function DashboardPage() {
                 </p>
               )}
               {searchResults !== null && searchResults.length === 0 && (
-                <p className="text-sm opacity-80">No se encontraron resultados para «{termino}».</p>
+                <p className="text-sm opacity-80">No se encontraron resultados para «{terminoBuscado}».</p>
               )}
               {searchResults !== null && searchResults.length > 0 && (
                 <ul className="mt-1 space-y-2 text-sm" aria-label="Resultados de la búsqueda">
                   {searchResults.map((r) => (
-                    <li key={r.articulo_o_ticket_id} className="border-b pb-2">
-                      {r.titulo || r.articulo_o_ticket_id} — similitud {formatPorcentaje(r.score)}
+                    <li key={r.articulo_o_ticket_id} className="border-b border-base-300 pb-2">
+                      <ResultadoKedb resultado={r} articulo={articulos.find((a) => a.articulo_id === r.articulo_o_ticket_id)} />
                     </li>
                   ))}
                 </ul>
@@ -643,7 +744,7 @@ export default function DashboardPage() {
         </section>
       )}
 
-      {(cicloVidaOn || tableroOn) && (
+      {((cicloVidaOn && !tableroOn) || (tableroOn && artError)) && (
         <section className="card bg-base-100 shadow" aria-labelledby="cola-titulo">
           <div className="card-body gap-3 p-4 !flex-none">
             <h2 id="cola-titulo" className="card-title text-sm">
