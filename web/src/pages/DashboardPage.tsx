@@ -4,9 +4,6 @@ import { api, KedbArticulo, Solucion } from "../api";
 import { useFeature } from "../featureFlags";
 import { formatPorcentaje, mensajeDeError } from "../lib/operador";
 import {
-  accionesDe,
-  claseBadgeEstado,
-  confirmacionDe,
   explicarEvidencia,
   FILTROS_VACIOS,
   FiltrosTablero,
@@ -37,7 +34,6 @@ export default function DashboardPage() {
   const [artError, setArtError] = useState("");
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [aviso, setAviso] = useState("");
   const jobRun = useJobRun();
 
   // HU15: el borrador del formulario se aplica al pulsar "Aplicar", no en cada tecla.
@@ -50,8 +46,6 @@ export default function DashboardPage() {
   const [searchResults, setSearchResults] = useState<Solucion[] | null>(null);
   const [searchError, setSearchError] = useState("");
   const [buscando, setBuscando] = useState(false);
-
-  const [cambiando, setCambiando] = useState<string | null>(null);
 
   const categorias = useMemo(
     () => [...new Set(articulos.map((a) => a.categoria))].sort((a, b) => a.localeCompare(b)),
@@ -141,30 +135,18 @@ export default function DashboardPage() {
     }
   };
 
-  const cambiarEstado = async (a: KedbArticulo, destino: string) => {
-    const mensaje = confirmacionDe(destino, a.titulo);
-    if (mensaje && !window.confirm(mensaje)) return;
-    setError("");
-    setAviso("");
-    setCambiando(a.articulo_id);
-    try {
-      const actualizado = await api.cambiarEstadoArticulo(a.articulo_id, destino);
-      setArticulos((lista) => lista.map((x) => (x.articulo_id === a.articulo_id ? actualizado : x)));
-      setAviso(`«${a.titulo}» pasó a ${actualizado.estado}.`);
-      if (tableroOn) await refresh();
-    } catch (e) {
-      setError(mensajeDeError(e));
-    } finally {
-      setCambiando(null);
-    }
-  };
-
   const cobertura = dashboard?.cobertura_kedb as Record<string, unknown> | undefined;
   const sinDatos = dashboard?.sin_datos === true;
   const ie3 = dashboard?.ie3_cobertura_recurrentes as Record<string, unknown> | undefined;
   const ie3Borradores = ie3?.con_borradores as Record<string, unknown> | undefined;
   const ie3Universo = ie3?.universo as Record<string, unknown> | undefined;
   const tipoEvidencia = String(evaluacion?.tipo_evidencia ?? "proxy");
+  const ie3Calculado = typeof ie3?.valor === "number";
+  const ie3Tipo = String(ie3?.tipo_evidencia ?? "medido");
+  const ie3Den = Number(ie3?.denominador ?? 0);
+  const ie3Num = Number(ie3?.numerador ?? 0);
+  const ie3Archivo = ie3Universo?.archivo ? String(ie3Universo.archivo) : null;
+  const porEstado = (e: string) => articulos.filter((a) => a.estado === e).length;
 
   return (
     <div className="max-w-5xl mx-auto p-4">
@@ -180,11 +162,6 @@ export default function DashboardPage() {
             <span>{jobRun.status}</span>
           </div>
         )}
-        {aviso && (
-          <div className="alert alert-success mb-4 text-sm">
-            <span>{aviso}</span>
-          </div>
-        )}
       </div>
       {error && (
         <div role="alert" className="alert alert-error mb-4 text-sm">
@@ -194,6 +171,60 @@ export default function DashboardPage() {
 
       {tableroOn && (
         <>
+          <section className="card bg-base-100 shadow mb-4" aria-labelledby="ie3-titulo">
+            <div className="card-body gap-3 p-4 !flex-none">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="ie3-titulo" className="card-title text-base">
+                  Cobertura de la KEDB sobre incidencias recurrentes
+                </h2>
+                <span
+                  className={`badge badge-sm ${ie3Tipo === "medido" ? "badge-success" : "badge-warning"}`}
+                  title={explicarEvidencia(ie3Tipo)}
+                >
+                  {ie3Tipo}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm m-0">Solo artículos validados</p>
+                  <p className="text-4xl font-bold m-0 text-primary">
+                    {ie3Calculado
+                      ? formatIe3Porcentaje(ie3.valor as number)
+                      : ie3Den > 0
+                        ? formatIe3Porcentaje(0)
+                        : "Sin datos"}
+                  </p>
+                  <p className="text-xs opacity-80 m-0">
+                    {ie3Num} de {ie3Den.toLocaleString("es-PE")} recurrentes
+                    {!ie3Calculado && ie3Den > 0 ? " · aún no hay artículos validados" : ""}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm m-0">Validados + borradores</p>
+                  <p className="text-4xl font-bold m-0">
+                    {typeof ie3Borradores?.valor === "number"
+                      ? formatIe3Porcentaje(ie3Borradores.valor)
+                      : "Sin datos"}
+                  </p>
+                  <p className="text-xs opacity-80 m-0">
+                    {typeof ie3Borradores?.valor === "number"
+                      ? `${String(ie3Borradores.numerador)} de ${Number(ie3Borradores.denominador).toLocaleString("es-PE")} recurrentes · potencial si se validan los borradores`
+                      : "Sin artículos generados"}
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs opacity-80 m-0">
+                Alcance: {Number(ie3Universo?.recurrentes ?? 0).toLocaleString("es-PE")} recurrentes entre los{" "}
+                {Number(ie3Universo?.tickets_procesados ?? 0).toLocaleString("es-PE")} tickets procesados
+                cargados en esta instancia{ie3Archivo ? ` (${ie3Archivo})` : ""}
+                {typeof ie3Universo?.recurrencia === "number"
+                  ? `, recurrencia ${formatPorcentaje(ie3Universo.recurrencia)}`
+                  : ""}
+                . No cambia con los filtros.
+              </p>
+            </div>
+          </section>
+
           <form
             className="card bg-base-100 shadow mb-4"
             aria-labelledby="filtros-titulo"
@@ -293,68 +324,39 @@ export default function DashboardPage() {
               </div>
             </div>
           ) : (
-            <div
-              className={`grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 items-start ${cargando ? "opacity-60" : ""}`}
+            <section
+              className="card bg-base-100 shadow mb-4"
+              aria-labelledby="ciclo-kedb-titulo"
               aria-busy={cargando}
             >
-              <div className="stat bg-base-100 shadow rounded-lg self-start">
-                <div className="stat-title">Artículos KEDB</div>
-                <div className="stat-value text-primary text-3xl">
-                  {(cobertura?.total_articulos as number) ?? "—"}
-                </div>
-              </div>
-              <div className="stat bg-base-100 shadow rounded-lg self-start">
-                <div className="stat-title">Validados</div>
-                <div className="stat-value text-success text-3xl">
-                  {(cobertura?.validados as number) ?? "—"}
-                </div>
-              </div>
-              <div className="stat bg-base-100 shadow rounded-lg self-start">
-                <div className="stat-title">Tickets procesados</div>
-                <div className="stat-value text-3xl">
-                  {(dashboard?.tickets_procesados as number)?.toLocaleString("es-PE") ?? "—"}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <section className="card bg-base-100 shadow mb-4" aria-labelledby="ie3-titulo">
-            <div className="card-body gap-3 p-4 !flex-none">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="ie3-titulo" className="card-title text-sm">
-                  IE3 · Cobertura KEDB sobre incidencias recurrentes
+              <div className={`card-body gap-3 p-4 !flex-none ${cargando ? "opacity-60" : ""}`}>
+                <h2 id="ciclo-kedb-titulo" className="card-title text-sm">
+                  Del borrador a la sugerencia
                 </h2>
-                <span className="badge badge-success badge-sm">
-                  {String(ie3?.tipo_evidencia ?? "medido")}
-                </span>
+                <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none p-0 m-0">
+                  <li className="rounded-lg border border-base-300 p-3">
+                    <p className="text-xs opacity-80 m-0">1 · Generados desde tickets resueltos</p>
+                    <p className="text-2xl font-bold m-0">{(cobertura?.total_articulos as number) ?? "—"}</p>
+                    <p className="text-xs opacity-80 m-0">
+                      {(cobertura?.borradores as number) ?? 0} por validar
+                    </p>
+                  </li>
+                  <li className="rounded-lg border border-base-300 p-3">
+                    <p className="text-xs opacity-80 m-0">2 · Validados por el Experto</p>
+                    <p className="text-2xl font-bold m-0">{(cobertura?.validados as number) ?? "—"}</p>
+                    <p className="text-xs opacity-80 m-0">
+                      {Number(cobertura?.validados ?? 0) === 0 ? "Aún ninguno" : "Listos para publicar"}
+                    </p>
+                  </li>
+                  <li className="rounded-lg border border-base-300 p-3">
+                    <p className="text-xs opacity-80 m-0">3 · Reaparecen como solución sugerida</p>
+                    <p className="text-2xl font-bold m-0">{(cobertura?.validados as number) ?? "—"}</p>
+                    <p className="text-xs opacity-80 m-0">Solo los artículos validados</p>
+                  </li>
+                </ol>
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                <strong className="text-2xl text-primary">
-                  {typeof ie3?.valor === "number" ? formatIe3Porcentaje(ie3.valor) : "Sin datos"}
-                </strong>
-                <span>
-                  Validados: {String(ie3?.numerador ?? 0)} / {String(ie3?.denominador ?? 0)}
-                </span>
-                <span>
-                  Validados + borradores:{" "}
-                  {typeof ie3Borradores?.valor === "number"
-                    ? `${formatIe3Porcentaje(ie3Borradores.valor)} (${String(ie3Borradores.numerador)} / ${String(ie3Borradores.denominador)})`
-                    : "Sin datos"}
-                </span>
-              </div>
-              <p className="text-xs opacity-70">
-                Universo global: {Number(ie3Universo?.recurrentes ?? 0).toLocaleString("es-PE")} recurrentes de{" "}
-                {Number(ie3Universo?.tickets_procesados ?? 0).toLocaleString("es-PE")} tickets procesados
-                {typeof ie3Universo?.recurrencia === "number"
-                  ? ` (${formatPorcentaje(ie3Universo.recurrencia)})`
-                  : ""}
-                . No cambia con los filtros de artículos.
-              </p>
-              <p className="text-xs opacity-70" title={String(ie3?.normalizacion_titulo ?? "")}>
-                Normalización: minúsculas, eliminación de marcas diacríticas y espacios normalizados.
-              </p>
-            </div>
-          </section>
+            </section>
+          )}
 
           <section className="card bg-base-100 shadow mb-4" aria-labelledby="evaluacion-titulo">
             <div className="card-body gap-3 p-4 !flex-none">
@@ -462,11 +464,11 @@ export default function DashboardPage() {
         </section>
       )}
 
-      {cicloVidaOn && (
-        <section className="card bg-base-100 shadow" aria-labelledby="ciclo-titulo">
+      {(cicloVidaOn || tableroOn) && (
+        <section className="card bg-base-100 shadow" aria-labelledby="cola-titulo">
           <div className="card-body gap-3 p-4 !flex-none">
-            <h2 id="ciclo-titulo" className="card-title text-sm">
-              Gestión ciclo de vida (HU17)
+            <h2 id="cola-titulo" className="card-title text-sm">
+              Cola de validación
             </h2>
             {artError && (
               <div role="alert" className="alert alert-error text-sm flex-wrap">
@@ -476,66 +478,17 @@ export default function DashboardPage() {
                 </button>
               </div>
             )}
-            {!artError && !cargando && articulos.length === 0 && (
-              <p className="text-sm opacity-70">Aún no hay artículos KEDB.</p>
+            {!artError && (
+              <p className="text-sm m-0">
+                {porEstado("borrador")} borradores por validar · {porEstado("validado")} validados ·{" "}
+                {porEstado("obsoleto") + porEstado("archivado")} obsoletos o archivados.
+              </p>
             )}
-            {articulos.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="table table-sm">
-                  <caption className="sr-only">
-                    Artículos KEDB con su estado y las acciones de ciclo de vida disponibles
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">ID</th>
-                      <th scope="col">Título</th>
-                      <th scope="col">Estado</th>
-                      <th scope="col">Categoría</th>
-                      <th scope="col">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {articulos.map((a) => {
-                      const acciones = accionesDe(a.estado);
-                      return (
-                        <tr key={a.articulo_id}>
-                          <td className="font-mono text-xs whitespace-nowrap">{a.articulo_id}</td>
-                          <td className="max-w-[14rem]">
-                            <span className="line-clamp-2">{a.titulo}</span>
-                          </td>
-                          <td>
-                            <span className={`badge badge-sm ${claseBadgeEstado(a.estado)}`}>{a.estado}</span>
-                          </td>
-                          <td className="text-xs max-w-[12rem]">
-                            <span className="line-clamp-2 whitespace-normal">{a.categoria}</span>
-                          </td>
-                          <td>
-                            <div className="flex flex-wrap gap-1">
-                              {acciones.map(({ destino, etiqueta }) => (
-                                <button
-                                  key={destino}
-                                  className="btn btn-xs btn-outline"
-                                  disabled={cambiando === a.articulo_id}
-                                  aria-label={`${etiqueta}: ${a.titulo}`}
-                                  onClick={() => void cambiarEstado(a, destino)}
-                                >
-                                  {etiqueta}
-                                </button>
-                              ))}
-                              {a.estado === "borrador" && (
-                                <Link className="link link-primary text-xs" to="/experto">
-                                  Validar en Experto
-                                </Link>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <div>
+              <Link className="btn btn-sm btn-outline" to="/experto">
+                Ir a validar en la pantalla del Experto
+              </Link>
+            </div>
           </div>
         </section>
       )}

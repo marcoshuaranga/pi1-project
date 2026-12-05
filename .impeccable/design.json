@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: Mesa de Ayuda OITSI-MTC — RAG + KEDB",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Violeta Operador", "canonical": "oklch(49.12% 0.3096 275.75)", "tonalRamp": ["oklch(20% 0.12 275.75)", "oklch(28% 0.2 275.75)", "oklch(38% 0.27 275.75)", "oklch(49% 0.3 275.75)", "oklch(60% 0.24 275.75)", "oklch(72% 0.15 275.75)", "oklch(85% 0.07 275.75)", "oklch(95% 0.02 275.75)"] },
+      "mint": { "role": "secondary", "displayName": "Menta Señal", "canonical": "#9ee7d2", "tonalRamp": ["oklch(22% 0.04 175)", "oklch(35% 0.06 175)", "oklch(48% 0.09 175)", "oklch(62% 0.11 175)", "oklch(76% 0.11 175)", "oklch(86% 0.09 175)", "oklch(93% 0.05 175)", "oklch(97% 0.02 175)"] },
+      "navy": { "role": "neutral", "displayName": "Marino Profundo", "canonical": "#111b2e", "tonalRamp": ["oklch(15% 0.03 260)", "oklch(22% 0.045 260)", "oklch(32% 0.05 260)", "oklch(45% 0.05 260)", "oklch(58% 0.04 260)", "oklch(72% 0.03 260)", "oklch(86% 0.015 260)", "oklch(95% 0.008 260)"] },
+      "canvas": { "role": "neutral", "displayName": "Lona Fría", "canonical": "#f5f7fb", "tonalRamp": ["oklch(25% 0.02 260)", "oklch(40% 0.02 260)", "oklch(55% 0.02 260)", "oklch(70% 0.015 260)", "oklch(82% 0.012 260)", "oklch(91% 0.01 260)", "oklch(96% 0.006 260)", "oklch(98.5% 0.003 260)"] },
+      "expert-teal": { "role": "secondary", "displayName": "Verde Azulado Experto", "canonical": "#0f766e", "tonalRamp": ["oklch(20% 0.04 190)", "oklch(30% 0.06 190)", "oklch(40% 0.08 190)", "oklch(50% 0.09 190)", "oklch(62% 0.1 190)", "oklch(75% 0.09 190)", "oklch(88% 0.05 190)", "oklch(96% 0.02 190)"] },
+      "coordinator-graphite": { "role": "secondary", "displayName": "Grafito Coordinador", "canonical": "#1f2a44", "tonalRamp": ["oklch(16% 0.035 265)", "oklch(24% 0.05 265)", "oklch(34% 0.06 265)", "oklch(46% 0.06 265)", "oklch(60% 0.05 265)", "oklch(74% 0.035 265)", "oklch(88% 0.015 265)", "oklch(96% 0.006 265)"] }
+    },
+    "typographyMeta": {
+      "body": { "displayName": "Body", "purpose": "Contenido de tarjetas, tablas y formularios." },
+      "title": { "displayName": "Title", "purpose": "Títulos de página y de tarjeta." },
+      "label": { "displayName": "Label", "purpose": "Badges, metadatos y etiquetas." },
+      "brand": { "displayName": "Brand", "purpose": "Nombre OITSI en el sidebar." }
+    },
+    "shadows": [
+      { "name": "soft", "value": "0 10px 30px rgba(25, 40, 68, .07)", "purpose": "Tarjetas principales sobre la lona." },
+      { "name": "drawer", "value": "16px 0 40px rgba(4, 12, 27, .25)", "purpose": "Sidebar abierto en móvil." }
+    ],
+    "motion": [
+      { "name": "chrome-transition", "value": ".2s ease", "purpose": "Color, fondo y borde en navegación y toggles." },
+      { "name": "sidebar-width", "value": ".25s ease", "purpose": "Colapso y apertura del sidebar." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "900px" },
+      { "name": "sidebar-auto-collapse", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Enlace del sidebar; el activo lleva barra menta interior.",
+      "html": "<a class=\"ds-nav ds-nav-active\"><span class=\"ds-nav-icon\">◎</span><span>Operador</span></a>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:10px;color:#9eacc0;font:600 .87rem Inter,system-ui,sans-serif;text-decoration:none;background:#111b2e;transition:color .2s ease,background .2s ease}.ds-nav:hover{color:#fff;background:#1b2942}.ds-nav-active{color:#fff;border-color:#304360;background:#213350;box-shadow:inset 3px 0 #9ee7d2}.ds-nav-icon{width:20px;color:#9ee7d2;text-align:center}"
+    },
+    {
+      "name": "Role Header (Operador)",
+      "kind": "custom",
+      "refersTo": "page-header-operator",
+      "description": "Cabecera de página coloreada por rol.",
+      "html": "<div class=\"ds-header\"><strong>Nuevo ticket</strong><button class=\"ds-btn\">Ejemplo</button></div>",
+      "css": ".ds-header{display:flex;align-items:center;justify-content:space-between;min-height:70px;padding:0 16px;border-radius:12px;background:oklch(49.12% 0.3096 275.75);color:#fff;font:600 1.125rem Inter,system-ui,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.1)}.ds-btn{padding:6px 12px;border:1px solid rgba(255,255,255,.5);border-radius:8px;background:transparent;color:#fff;font:600 .8rem Inter,system-ui,sans-serif;cursor:pointer}.ds-btn:hover{background:rgba(255,255,255,.15)}.ds-btn:focus-visible{outline:2px solid #9ee7d2;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "page-header-operator",
+      "description": "Botón primario daisyui, tamaño sm.",
+      "html": "<button class=\"ds-btn-primary\">Enviar ticket</button>",
+      "css": ".ds-btn-primary{height:32px;padding:0 12px;border:0;border-radius:8px;background:oklch(49.12% 0.3096 275.75);color:#fff;font:600 .875rem Inter,system-ui,sans-serif;cursor:pointer;transition:filter .2s}.ds-btn-primary:hover{filter:brightness(1.1)}.ds-btn-primary:focus-visible{outline:2px solid #9ee7d2;outline-offset:2px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "page-header-operator",
+      "description": "Tarjeta daisyui con sombra suave.",
+      "html": "<div class=\"ds-card\"><h3>Artículo KEDB</h3><p>Síntoma, causa y solución con tickets fuente.</p><span class=\"ds-badge\">borrador</span></div>",
+      "css": ".ds-card{padding:16px;border:1px solid #e5e6e6;border-radius:12px;background:#fff;color:#172033;font:.875rem Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(25,40,68,.07)}.ds-card h3{margin:0 0 6px;font-size:1.125rem;font-weight:600}.ds-card p{margin:0 0 10px;color:#53607a}.ds-badge{display:inline-block;padding:2px 8px;border-radius:9999px;background:#fef3c7;color:#92400e;font:600 .7rem Inter,system-ui,sans-serif}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "page-header-operator",
+      "description": "Campo daisyui input-bordered, tamaño sm.",
+      "html": "<input class=\"ds-input\" placeholder=\"Describe la incidencia\" />",
+      "css": ".ds-input{height:32px;padding:0 12px;border:1px solid #cbd0d6;border-radius:8px;background:#fff;color:#172033;font:.875rem Inter,system-ui,sans-serif}.ds-input:focus{outline:2px solid oklch(49.12% 0.3096 275.75);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Taller del Experto",
+    "overview": "Un banco de trabajo moderno y amable: cada rol entra por un puesto con su propia cabecera de color y encuentra lo que necesita a mano, sin ornamento. Sidebar navy fijo, lona gris-azulada clara y tarjetas con sombras casi imperceptibles. Plano con sombras ambientales; el menta es señalética.",
+    "keyCharacteristics": ["Sidebar navy colapsable con iconos menta.", "Cabecera de página coloreada por rol.", "Tema claro/oscuro persistido.", "Densidad compacta: text-sm/text-xs.", "Foco visible menta de 2 px."],
+    "rules": [
+      { "name": "The Mint Is Signage Rule", "body": "El menta señala (marca, activo, foco); no se usa para rellenar tarjetas ni botones de contenido.", "section": "colors" },
+      { "name": "The Role Header Rule", "body": "El color de cabecera identifica el rol, no el estado.", "section": "colors" },
+      { "name": "The Small-Text Discipline Rule", "body": "El contenido vive en 12–14 px; nada de texto de cuerpo menor a 12 px fuera del sidebar.", "section": "typography" },
+      { "name": "The Whisper Shadow Rule", "body": "Ninguna sombra superior a shadow-soft en contenido.", "section": "elevation" }
+    ],
+    "dos": ["Do usar tarjetas daisyui con rounded-lg, shadow-sm y borde fino.", "Do colorear la cabecera según el rol.", "Do mantener el menta solo en marca, iconos de navegación, foco y estado activo.", "Do probar cada pantalla en claro y oscuro.", "Do escribir la interfaz en español con los términos de CONTEXT.md."],
+    "donts": ["Don't introducir identidad MTC/gob.pe.", "Don't reutilizar los colores de rol para éxito o error.", "Don't subir la elevación más allá de shadow-soft en contenido.", "Don't usar el verde de WhatsApp fuera de /whatsapp.", "Don't mostrar cifras sin etiqueta de origen."]
+  }
+}

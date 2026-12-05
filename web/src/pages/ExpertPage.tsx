@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, KedbArticulo } from "../api";
 import { useFeature } from "../featureFlags";
 import { useJobRun } from "../useJobRun";
+import CicloVidaPanel from "./CicloVidaPanel";
 
 type EditDraft = {
   titulo: string;
@@ -23,6 +24,7 @@ function draftFromArticulo(a: KedbArticulo): EditDraft {
 
 export default function ExpertPage() {
   const generacionOn = useFeature("e03_generacion_kedb"); // HU08
+  const cicloVidaOn = useFeature("e03_ciclo_vida"); // HU17
   const [pendientes, setPendientes] = useState<KedbArticulo[]>([]);
   const [selected, setSelected] = useState<KedbArticulo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -460,6 +462,8 @@ export default function ExpertPage() {
           )}
         </div>
       )}
+
+      {cicloVidaOn && <CicloVidaPanel key={pendientes.length} />}
     </div>
   );
 }
