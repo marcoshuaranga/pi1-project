@@ -12,91 +12,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pi_api.deps import get_kedb_store as get_store
 from pi_api.deps import require_feature
 from pi_core.config import get_settings
-from pi_core.normalization import normalize_ticket_title
 from pi_core.schemas import MetricasEvaluacion
+from pi_core.services.ie3 import calcular_ie3 as _calcular_ie3
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
-
-_NORMALIZACION_IE3 = (
-    "Usar titulo_anon (o titulo si falta); aplicar str.lower(), Unicode NFD y "
-    "eliminar caracteres de categoria Mn; luego ' '.join(texto.split()) recorta "
-    "extremos y colapsa cada secuencia de espacios en blanco a un espacio ASCII."
-)
-
-
-def _calcular_ie3(
-    tickets: list[dict[str, Any]] | None,
-    articulos: list[Any],
-    *,
-    fuente: str | None,
-) -> dict[str, Any]:
-    """Calcula IE3 global sobre tickets procesados; los filtros del tablero no lo alteran."""
-    datos_disponibles = tickets is not None
-    universo = tickets or []
-    id_a_titulo: dict[str, str] = {}
-    registros: list[tuple[str, str, datetime]] = []
-    primera_apertura: dict[str, datetime] = {}
-
-    for ticket in universo:
-        ticket_id = str(ticket.get("ticket_id") or "")
-        titulo = normalize_ticket_title(ticket.get("titulo_anon") or ticket.get("titulo"))
-        fecha_raw = ticket.get("fecha_apertura")
-        if ticket_id and titulo:
-            id_a_titulo[ticket_id] = titulo
-        if not ticket_id or not titulo or not fecha_raw:
-            continue
-        fecha = datetime.fromisoformat(str(fecha_raw).replace("Z", "+00:00"))
-        fecha = fecha.replace(tzinfo=UTC) if fecha.tzinfo is None else fecha.astimezone(UTC)
-        registros.append((ticket_id, titulo, fecha))
-        if titulo not in primera_apertura or fecha < primera_apertura[titulo]:
-            primera_apertura[titulo] = fecha
-
-    recurrentes = [
-        (ticket_id, titulo)
-        for ticket_id, titulo, fecha in registros
-        if fecha > primera_apertura[titulo]
-    ]
-    ids_validado: set[str] = set()
-    ids_borrador: set[str] = set()
-    for articulo in articulos:
-        if articulo.estado.value == "validado":
-            ids_validado.update(articulo.tickets_fuente)
-        elif articulo.estado.value == "borrador":
-            ids_borrador.update(articulo.tickets_fuente)
-
-    titulos_validados = {
-        id_a_titulo[ticket_id] for ticket_id in ids_validado if ticket_id in id_a_titulo
-    }
-    titulos_con_borradores = titulos_validados | {
-        id_a_titulo[ticket_id] for ticket_id in ids_borrador if ticket_id in id_a_titulo
-    }
-    denominador = len(recurrentes)
-
-    def medida(titulos_cubiertos: set[str], hay_articulos: bool) -> dict[str, Any]:
-        numerador = sum(titulo in titulos_cubiertos for _, titulo in recurrentes)
-        disponible = datos_disponibles and denominador > 0 and hay_articulos
-        return {
-            "numerador": numerador,
-            "denominador": denominador,
-            "valor": numerador / denominador if disponible else None,
-            "estado": "calculado" if disponible else "sin_datos",
-            "tipo_evidencia": "medido",
-        }
-
-    validados = medida(titulos_validados, bool(ids_validado))
-    con_borradores = medida(titulos_con_borradores, bool(ids_validado or ids_borrador))
-    total_procesados = len(universo)
-    return {
-        **validados,
-        "con_borradores": con_borradores,
-        "universo": {
-            "tickets_procesados": total_procesados,
-            "recurrentes": denominador,
-            "recurrencia": denominador / total_procesados if total_procesados else None,
-            "archivo": fuente,
-        },
-        "normalizacion_titulo": _NORMALIZACION_IE3,
-    }
 
 
 def _cached_evaluacion(cached: Path, dataset: str) -> MetricasEvaluacion:
@@ -220,7 +139,8 @@ async def get_dashboard(
         articulos = [a for a in articulos if a.fecha_generacion.date() <= hasta]
 
     por_estado = Counter(a.estado.value for a in articulos)
-    por_categoria = Counter(a.categoria for a in articulos)
+    # Los obsoletos (borradores rechazados o retirados) no forman parte del reparto vigente.
+    por_categoria = Counter(a.categoria for a in articulos if a.estado.value != "obsoleto")
 
     processed = Path(settings.data_processed_path)
     tickets_path = processed / "tickets_all.json"

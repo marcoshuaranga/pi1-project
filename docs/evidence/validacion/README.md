@@ -56,3 +56,21 @@ anonimizada y la planilla de relevancia muestra: columna «tipo» (Artículo KED
 tal cual (en artículos KEDB, su texto validado) y `util` con tres opciones: Sí / No / No se puede juzgar («No se puede
 juzgar» se reporta aparte y no cuenta como acierto). El respaldo de la planilla del 1-dic está en
 `golden_annotation/obsoleto_2026-12-01/`.
+
+## Validación de borradores por el experto (opción C, 2026-12-05)
+
+Planilla `data/processed/kedb_validacion/validacion_experto.xlsx` (no versionada, como el resto de `data/processed/`):
+los 100 borradores ordenados de mayor a menor número de recurrentes cubiertos (D2), con la cobertura acumulada sobre
+44,080 sin contar dos veces un ticket. El experto llena las columnas amarillas «decision» (Validar / Rechazar / Sin
+revisar), «observaciones» y, solo en los 10 artículos de la muestra de calidad, «calificacion» (1–5).
+
+```bash
+uv run python scripts/validacion_experto.py export [--force]    # no pisa una planilla con decisiones
+uv run python scripts/validacion_experto.py import --dry-run    # reporta IE3 y calificaciones sin escribir
+uv run python scripts/validacion_experto.py import              # Validar → validado, Rechazar → obsoleto
+```
+
+`import` ignora «Sin revisar», valida toda la planilla antes de escribir, usa `KedbLifecycle` (publica o retira la
+proyección) y reporta el IE3 resultante (validados y, como informativo, con borradores). Al aplicarse con
+calificaciones escribe aquí `calificaciones_muestra_<fecha>.json` con cada nota y el promedio. IE3 sigue sin contar
+borradores (D3): con la planilla vacía es «sin datos» (0 / 44,080) y con borradores 81.53 %.
