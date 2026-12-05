@@ -1,9 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: [main, master]
-  pull_request:
+  # CI desactivado (2026-12-05): solo se ejecuta a mano desde la pestaña Actions.
+  # Para reactivarlo, restaurar los disparadores:
+  #   push:
+  #     branches: [main, master]
+  #   pull_request:
   workflow_dispatch:
 
 # Superseded runs on the same PR/branch are wasted minutes — cancel them
