@@ -70,6 +70,7 @@ services:
       - ./packages:/app/packages
       - ./apps:/app/apps
       - ./scripts:/app/scripts
+      - ./docs/evidence/validacion:/app/docs/evidence/validacion
       - ./data/processed:/data/processed
       - ./data/raw:/data/raw
       - ./data/fixtures:/data/fixtures
