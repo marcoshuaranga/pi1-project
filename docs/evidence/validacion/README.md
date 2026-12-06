@@ -49,6 +49,24 @@ La medición de noviembre (la que el README de `sprint3/` ya no contiene) está 
 El Recall@5 exacto cae porque el RAG ya solo sugiere tickets con `solucion_rica` (≥ 80 caracteres): el 63 % de los
 tickets del índice (36.450 de 57.749) no pueden aparecer en el Top-5, incluido el propio ticket consultado.
 
+## Tiempo de respuesta por ticket (2026-12-05)
+
+`tiempo_respuesta_2026-12-05.json`, generado con `scripts/medir_tiempo_respuesta.py` (30 títulos anonimizados de
+`tickets_eval.json`, semilla 7, árbol limpio). Mide el pipeline completo del Orquestador (anonimizar, clasificar,
+priorizar, RAG), un ticket a la vez, sin concurrencia, en un contenedor de 2 CPU; no persiste nada.
+
+| Medida | Resultado | Requisito (≤ 30 s) |
+|---|---|---|
+| Mediana (29 tickets con el sistema ya cargado) | 1.42 s | Cumple |
+| P95 (esos 29) | 1.82 s | Cumple |
+| Mínimo / máximo (esos 29) | 0.69 s / 2.28 s | Cumple |
+| Primer ticket tras arrancar (carga de modelos e índices) | 31.88 s | **No cumple** |
+| Inicialización del Orquestador (una vez) | 9.14 s | — |
+
+El primer ticket supera el límite porque absorbe la carga en frío; en una corrida previa del mismo día (sin evidencia
+versionada, árbol con el script aún sin commit) tardó 20.49 s con mediana 1.42 s y P95 1.71 s. Mediana y P95 se
+calculan sin ese primer ticket. La medición es de un solo usuario: no cubre carga concurrente.
+
 ## Nota sobre el texto de las soluciones sugeridas
 
 Hasta el 1-dic el índice guardaba la solución **enriquecida** con plantillas (`pi_core.enrich.resolutions`, obsoleto por
