@@ -42,6 +42,7 @@ evidencia congelada del Sprint 3 y no se vuelve a sobrescribir.
 | `../sprint3/evaluation_results_golden.json` | 2026-10-12 | openai, con plantillas | 0.8061 | 0.2216 | 0.9459 |
 | `evaluation_results_golden_2026-11-11.json` | 2026-11-11 | azure, con plantillas | 0.7850 | 0.1568 | 0.8541 |
 | `evaluation_results_golden_2026-12-04.json` | 2026-12-04 | azure, solución original (ADR-0012) | 0.8148 | 0.0919 | 0.9405 |
+| `evaluation_results_golden_2026-12-05.json` | 2026-12-05 | azure, 100 artículos KEDB validados; golden set confirmado (167 evaluados, 33 fuera de top-9); búsqueda de tickets exacta en memoria | 0.8427 | 0.0838 | 0.9701 |
 
 La medición de noviembre (la que el README de `sprint3/` ya no contiene) está aquí. La del 4-dic se corrió con el
 árbol sucio (`arbol_limpio: false`: respaldo de KEDB sin versionar y restauración de `sprint3/` aún sin commit).
