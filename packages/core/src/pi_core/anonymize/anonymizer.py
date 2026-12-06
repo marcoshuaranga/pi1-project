@@ -25,6 +25,71 @@ PII_PATTERNS: list[tuple[str, str]] = [
     (r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{3}\b", "[TELEFONO]"),
 ]
 
+# Credenciales en claro ("Clave: abc123"): se conserva la etiqueta y se reemplaza el valor.
+CREDENCIAL_RE = re.compile(r"\b((?:clave|contraseña|password|passwd|pwd)\s*[:=]\s*)(?!\[)\S{3,}", re.IGNORECASE)
+# Usuarios de red: dominio MTC\usuario y cuentas de proveedor (usuario-prov).
+USUARIO_RE = re.compile(r"\bMTC\\[\w.\-]+|\b[a-z][a-z0-9]{2,}-prov\b", re.IGNORECASE)
+
+# Nombres tras un tratamiento ("la Srta. Isabel Del Carmen Neyra"): el NER no los marca de forma fiable.
+_TRATAMIENTO_RE = re.compile(
+    r"\b(?P<trat>srta|sra|sr|dra|dr|ing|lic|arq|abog|mg|don|doña)\b\.?[ \t]+", re.IGNORECASE
+)
+_TRATAMIENTOS_LIBRES = {"srta", "sra", "sr", "don", "doña"}  # admiten un nombre en minúscula
+_PALABRA_RE = re.compile(r"[^\W\d_][\w'’\-]*")
+_CONECTORES = {"de", "del", "la", "las", "los", "y"}
+_NO_NOMBRE = {
+    "de", "del", "la", "el", "los", "las", "que", "quien", "se", "su", "en", "con", "y", "a", "para", "por",
+    "usuario", "usuaria", "cliente", "director", "directora", "jefe", "jefa", "coordinador", "coordinadora",
+    "tecnico", "técnico", "ingeniero", "analista", "operador", "operadora", "area", "área", "oficina",
+}
+_TOKEN_NOMBRE = "[NOMBRE]"
+_MAX_PALABRAS_NOMBRE = 6
+
+
+def _nombre_tras_tratamiento(texto: str, inicio: int, libre: bool) -> int | None:
+    """Fin del nombre que empieza en `inicio`, o None si lo que sigue no parece un nombre."""
+    pos = inicio
+    fin: int | None = None
+    palabras = 0
+    while palabras < _MAX_PALABRAS_NOMBRE:
+        if texto.startswith(_TOKEN_NOMBRE, pos):
+            return pos + len(_TOKEN_NOMBRE)
+        m = _PALABRA_RE.match(texto, pos)
+        if not m:
+            break
+        palabra = m.group()
+        minuscula = palabra.lower()
+        capitalizada = palabra[0].isupper()
+        if palabras == 0:
+            if minuscula in _NO_NOMBRE or not (capitalizada or (libre and len(palabra) >= 3)):
+                return None
+        elif minuscula in _CONECTORES:
+            siguiente = _PALABRA_RE.match(texto, m.end() + 1) if texto[m.end() : m.end() + 1] == " " else None
+            if not (siguiente and siguiente.group()[0].isupper()) and not texto.startswith(
+                _TOKEN_NOMBRE, m.end() + 1
+            ):
+                break
+        elif not capitalizada or minuscula in _NO_NOMBRE:
+            break
+        fin = m.end()
+        palabras += 1
+        if texto[fin : fin + 1] != " ":
+            break
+        pos = fin + 1
+    return fin
+
+
+def _tratamientos(texto: str) -> list[tuple[int, int]]:
+    """Rangos (inicio, fin) de los nombres que siguen a un tratamiento."""
+    rangos: list[tuple[int, int]] = []
+    for m in _TRATAMIENTO_RE.finditer(texto):
+        if m.start() < (rangos[-1][1] if rangos else 0):
+            continue
+        fin = _nombre_tras_tratamiento(texto, m.end(), m.group("trat").lower() in _TRATAMIENTOS_LIBRES)
+        if fin is not None and texto[m.end() : fin] != _TOKEN_NOMBRE:
+            rangos.append((m.end(), fin))
+    return rangos
+
 
 @dataclass
 class AnonymizationResult:
@@ -39,6 +104,12 @@ def find_residual_pii(texts: list[str]) -> list[dict[str, str | int]]:
         for pattern, token in PII_PATTERNS:
             for match in re.finditer(pattern, text):
                 residual.append({"index": index, "match": match.group(), "token": token})
+        for match in CREDENCIAL_RE.finditer(text):
+            residual.append({"index": index, "match": match.group(), "token": "[CREDENCIAL]"})
+        for match in USUARIO_RE.finditer(text):
+            residual.append({"index": index, "match": match.group(), "token": "[USUARIO]"})
+        for inicio, fin in _tratamientos(text):
+            residual.append({"index": index, "match": text[inicio:fin], "token": _TOKEN_NOMBRE})
     return residual
 
 
@@ -78,6 +149,19 @@ class Anonymizer:
             for match in re.finditer(pattern, result):
                 replacements.append({"original": match.group(), "token": token, "type": "regex"})
             result = re.sub(pattern, token, result)
+
+        for regla, token in ((CREDENCIAL_RE, "[CREDENCIAL]"), (USUARIO_RE, "[USUARIO]")):
+            for match in regla.finditer(result):
+                original = match.group()
+                replacements.append({"original": original, "token": token, "type": "regex"})
+            if regla is CREDENCIAL_RE:
+                result = regla.sub(lambda m: m.group(1) + "[CREDENCIAL]", result)
+            else:
+                result = regla.sub(token, result)
+
+        for inicio, fin in sorted(_tratamientos(result), reverse=True):
+            replacements.append({"original": result[inicio:fin], "token": _TOKEN_NOMBRE, "type": "tratamiento"})
+            result = result[:inicio] + _TOKEN_NOMBRE + result[fin:]
 
         if self.nlp:
             doc = self.nlp(result)
