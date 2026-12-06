@@ -125,6 +125,10 @@ Recall@k con el umbral vigente (80):
   Además, el propio ticket solo aparece entre los 100 vecinos sin filtro en 77/184 consultas, y es
   el primero en 17. El título solo no basta para recuperar su propio registro (título + solución).
 
+> **Decisión del equipo (5-dic-2026, PI-57): el acierto del Recall@5 se define por categoría.**
+> Las soluciones de unos 37 caracteres que favorecería la definición por ticket exacto son
+> desechables y no aportan al operador.
+
 **Recomendación provisional: mantener 80.** Bajo la definición por categoría es el óptimo medido.
 Bajo la definición por ticket exacto convendría 20, pero eso devuelve soluciones de unos 38
 caracteres de mediana. Eso contradice la política de ADR-0012 (no sugerir lo que no sirve como
@@ -219,7 +223,7 @@ corregir; no es una propuesta. Es un pendiente propio, aparte de PI-56.
 | Umbral | Actual | Recomendado (proxy) | ¿Depende de PI-57? | Condición para la versión definitiva |
 |---|---|---|---|---|
 | U1 `umbral_confianza_baja` | 0.60 | **0.75** | No | Golden set confirmado (PI-40) |
-| U2 `rag_min_solucion_chars` | 80 | **80** (por categoría); 20 maximiza la definición por ticket exacto | **Sí** | PI-40 y la decisión de PI-57 |
+| U2 `rag_min_solucion_chars` | 80 | **80** (PI-57 decidido: por categoría) | Sí, ya resuelto | Golden set confirmado (PI-40) |
 | U3 `rag_umbral_kedb` | 0.85 (heredado) | **Mantener**; barrer entre 0.75 y 0.80 al haber artículos validados | Sí (el ID de un artículo nunca coincide con el ticket exacto) | Artículos KEDB validados e indexados |
 | U4 `umbral_duplicado_kedb` | 0.85 | **Mantener** | No | Avisos HU12 reales rotulados |
 | U5 `kedb_semantic_distance_threshold` | 0.30 | **Mantener** (0.25 si el experto rechaza por mezcla) | No | Validación experta de los 100 artículos |

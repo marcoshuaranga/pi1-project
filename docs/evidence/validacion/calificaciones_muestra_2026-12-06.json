@@ -1,0 +1,48 @@
+{
+  "fecha": "2026-12-06T02:25:00.452657+00:00",
+  "escala": "1 a 5",
+  "n": 10,
+  "promedio": 4.8,
+  "calificaciones": {
+    "KEDB-B5936D43E06F": {
+      "calificacion": 4,
+      "titulo": "Preparación estándar de equipo de cómputo (Windows 11 Pro)"
+    },
+    "KEDB-B0149ED33C8B": {
+      "calificacion": 4,
+      "titulo": "Impresora multifuncional - Problemas frecuentes: configuración, impresión y hardware"
+    },
+    "KEDB-AD08539942B9": {
+      "calificacion": 5,
+      "titulo": "Actualizar o ampliar vigencia de cuenta según Orden de Servicio"
+    },
+    "KEDB-99FA1DF3BFFC": {
+      "calificacion": 5,
+      "titulo": "VPN - Sin conexión o acceso a equipo remoto (GlobalProtect / RDP)"
+    },
+    "KEDB-46F6ABF3B85F": {
+      "calificacion": 5,
+      "titulo": "Cuentas: activación, ampliación de vigencia y restablecimiento de contraseñas"
+    },
+    "KEDB-5D45B9A28699": {
+      "calificacion": 5,
+      "titulo": "Buzón de correo lleno (Gmail / Google Workspace) — causas frecuentes y pasos de solución"
+    },
+    "KEDB-48406209DF71": {
+      "calificacion": 5,
+      "titulo": "Accesos informáticos - gestión, configuración y ampliación"
+    },
+    "KEDB-32FD3620B6AD": {
+      "calificacion": 5,
+      "titulo": "Acceso al STD externo vía GlobalProtect: causas comunes y pasos de resolución"
+    },
+    "KEDB-85736BA492CA": {
+      "calificacion": 5,
+      "titulo": "Cuenta de usuario bloqueada (desbloqueo en Directorio Activo)"
+    },
+    "KEDB-18BB7734A3AE": {
+      "calificacion": 5,
+      "titulo": "Acceso remoto (GlobalProtect/VPN y RDP) - configuración y recuperación"
+    }
+  }
+}
