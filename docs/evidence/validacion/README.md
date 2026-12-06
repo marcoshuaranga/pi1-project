@@ -43,6 +43,7 @@ evidencia congelada del Sprint 3 y no se vuelve a sobrescribir.
 | `evaluation_results_golden_2026-11-11.json` | 2026-11-11 | azure, con plantillas | 0.7850 | 0.1568 | 0.8541 |
 | `evaluation_results_golden_2026-12-04.json` | 2026-12-04 | azure, solución original (ADR-0012) | 0.8148 | 0.0919 | 0.9405 |
 | `evaluation_results_golden_2026-12-05.json` | 2026-12-05 | azure, 100 artículos KEDB validados; golden set confirmado (167 evaluados, 33 fuera de top-9); búsqueda de tickets exacta en memoria | 0.8427 | 0.0838 | 0.9701 |
+| `evaluation_results_golden_2026-12-06.json` | 2026-12-06 | igual que la anterior, tras re-anonimizar 154 tickets (ver auditoría de PII) y con el Priorizador de `abc63b3` | 0.8427 | 0.0778 | 0.9701 |
 
 La medición de noviembre (la que el README de `sprint3/` ya no contiene) está aquí. La del 4-dic se corrió con el
 árbol sucio (`arbol_limpio: false`: respaldo de KEDB sin versionar y restauración de `sprint3/` aún sin commit).
@@ -85,6 +86,19 @@ que siguen a un tratamiento ("la Srta. Isabel Del Carmen…") ni los nombres sue
 plano en soluciones. Por tanto el indicador «PII residual = 0» solo se sostiene para identificadores estructurados; con
 nombres y credenciales **no se cumple** (≈ 100 de 57,749 tickets, 0.17 %). El NER repetido da casi 0 por construcción
 (mismo modelo), por eso no basta como prueba independiente: las reglas por tratamiento y credenciales sí lo son.
+
+**Corrección (2026-12-06).** Se añadieron al anonimizador reglas para nombres tras un tratamiento, credenciales y
+usuarios de red (`pi_core.anonymize`, con tests y la misma regla en la compuerta `validate_anonymized_texts`) y se
+aplicó una segunda pasada sobre el texto ya anonimizado con `scripts/reanonimizar_residual.py`, sin tocar el dato
+crudo: 154 tickets modificados (7 títulos y 147 soluciones), propagados a `tickets_*.json` y reindexados en Chroma
+(el respaldo previo quedó en `data/processed/backup_pre_reanonimizacion_2026-12-06/`). La re-auditoría
+(`pii_residual_2026-12-06_corregido.json`, árbol limpio) da **0** en regex, tratamientos y credenciales; los 116
+candidatos NER restantes son falsos positivos ("srta." sola ×84, "domino" ×32). F1 y Recall@5 por categoría no
+cambian al re-medir el golden set.
+
+**Pendiente.** Un artículo KEDB ya validado (`KEDB-200ACA0A962F`) cita en un ejemplo un nombre de usuario real; no se
+editó por estar validado por el experto. El caché `embedding_cache.json` (1.5 GB, no versionado) conserva los
+vectores anteriores de esos 154 tickets: una reingesta completa que lo reutilice reintroduciría esos embeddings.
 
 La cobertura de las reglas es parcial: nombres sin tratamiento, o sin marca de credencial, pueden quedar fuera. La cifra
 es una cota inferior de lo que sobrevive.
