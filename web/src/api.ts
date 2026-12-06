@@ -273,7 +273,7 @@ async function request<T>(
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") {
       throw new Error(
-        `La API no respondió a tiempo (${Math.round(timeoutMs / 1000)}s). Revisa que el contenedor api esté healthy.`
+        `El servidor no respondió en ${Math.round(timeoutMs / 1000)} segundos. Intenta de nuevo.`
       );
     }
     throw e;
@@ -282,17 +282,27 @@ async function request<T>(
   }
 }
 
-/** Poll GET /jobs/{id} every 5s until complete / not_found / abort. */
+/** El trabajo no terminó dentro de `maxMs`; puede seguir ejecutándose en el worker. */
+export class JobTimeoutError extends Error {}
+
+/** Poll GET /jobs/{id} every 5s until complete / not_found / abort / maxMs. */
 export async function pollJob(
   jobId: string,
   options?: {
     intervalMs?: number;
+    maxMs?: number;
     signal?: AbortSignal;
     onStatus?: (job: JobStatus) => void;
   }
 ): Promise<JobStatus> {
   const intervalMs = options?.intervalMs ?? JOB_POLL_INTERVAL_MS;
+  const limite = options?.maxMs ? Date.now() + options.maxMs : Infinity;
   while (true) {
+    if (Date.now() > limite) {
+      throw new JobTimeoutError(
+        `El cálculo no terminó en ${Math.round(options!.maxMs! / 60_000)} minutos. Puede seguir en segundo plano; revisa el resultado más tarde o avisa al equipo técnico.`
+      );
+    }
     if (options?.signal?.aborted) {
       throw new DOMException("Polling cancelado", "AbortError");
     }

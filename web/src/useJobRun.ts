@@ -14,7 +14,11 @@ export function useJobRun() {
   const abortRef = useRef<AbortController | null>(null);
 
   const run = useCallback(
-    async (enqueue: () => Promise<JobEnqueue>, queuedLabel: string): Promise<JobStatus | null> => {
+    async (
+      enqueue: () => Promise<JobEnqueue>,
+      queuedLabel: string,
+      options?: { maxMs?: number }
+    ): Promise<JobStatus | null> => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -25,6 +29,7 @@ export function useJobRun() {
         setStatus("En cola. Se consulta cada 5 segundos…");
         return await pollJob(enqueued.job_id, {
           signal: controller.signal,
+          maxMs: options?.maxMs,
           onStatus: (job) =>
             setStatus(job.status === "in_progress" ? "En ejecución…" : "En cola. Se consulta cada 5 segundos…"),
         });

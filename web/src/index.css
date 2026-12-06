@@ -689,3 +689,8 @@ textarea {
     min-width: 0;
   }
 }
+
+/* Encabezados de tabla: el 60 % de daisyUI queda por debajo de 4.5:1 en ambos temas. */
+.app-content .table thead th {
+  color: oklch(var(--bc) / .82);
+}

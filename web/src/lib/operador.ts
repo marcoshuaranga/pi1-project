@@ -21,7 +21,14 @@ export function mensajeDeError(err: unknown): string {
         .join("; ");
     }
   } catch {
-    // no era JSON: se muestra tal cual
+    // no era JSON: sigue abajo
+  }
+  // Errores de red o de pasarela: se traducen, el texto original no le sirve al usuario.
+  if (/failed to fetch|networkerror|load failed/i.test(raw)) {
+    return "No hay conexión con el servidor. Revisa tu red e intenta de nuevo.";
+  }
+  if (/^(internal server error|bad gateway|service unavailable|gateway time-?out)|<html/i.test(raw.trim())) {
+    return "El servidor tuvo un problema. Intenta de nuevo en unos minutos.";
   }
   return raw;
 }
