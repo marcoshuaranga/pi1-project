@@ -67,6 +67,28 @@ El primer ticket supera el límite porque absorbe la carga en frío; en una corr
 versionada, árbol con el script aún sin commit) tardó 20.49 s con mediana 1.42 s y P95 1.71 s. Mediana y P95 se
 calculan sin ese primer ticket. La medición es de un solo usuario: no cubre carga concurrente.
 
+## Auditoría de PII residual (2026-12-05)
+
+`pii_residual_2026-12-05.json`, generado con `scripts/auditar_pii_residual.py` (árbol limpio). Audita **todos** los
+57,749 tickets de `sample_anonymized.parquet` (115,498 textos), leyendo solo `_titulo_anon` y `_solucion_anon`. El JSON
+guarda conteos e identificadores de ticket, nunca el texto de las coincidencias.
+
+| Comprobación | Resultado | Revisión manual |
+|---|---|---|
+| Regex estructurados (correo, DNI, IP, teléfono) | **0** coincidencias | No aplica |
+| NER de spaCy repetido sobre el texto anonimizado | 122 entidades | 117 falsos positivos ("srta." ×81, "domino" ×32 y otros); 5 reales: 4 nombres y 1 usuario de red |
+| Tratamiento (Srta., Sr., Dra., Ing.…) seguido de una palabra no común | 96 ocurrencias en **95 tickets** | De 62 palabras distintas, 61 son nombres o apellidos reales; 1 dudosa |
+| Credenciales en claro ("clave:", "contraseña:" con valor) | 15 ocurrencias en **15 tickets** | Los 15 valores tienen forma de contraseña |
+
+**Lectura.** La PII estructurada es 0, pero los nombres de persona no: el anonimizador (regex + NER) no marca los nombres
+que siguen a un tratamiento ("la Srta. Isabel Del Carmen…") ni los nombres sueltos. Hay además contraseñas en texto
+plano en soluciones. Por tanto el indicador «PII residual = 0» solo se sostiene para identificadores estructurados; con
+nombres y credenciales **no se cumple** (≈ 100 de 57,749 tickets, 0.17 %). El NER repetido da casi 0 por construcción
+(mismo modelo), por eso no basta como prueba independiente: las reglas por tratamiento y credenciales sí lo son.
+
+La cobertura de las reglas es parcial: nombres sin tratamiento, o sin marca de credencial, pueden quedar fuera. La cifra
+es una cota inferior de lo que sobrevive.
+
 ## Nota sobre el texto de las soluciones sugeridas
 
 Hasta el 1-dic el índice guardaba la solución **enriquecida** con plantillas (`pi_core.enrich.resolutions`, obsoleto por
