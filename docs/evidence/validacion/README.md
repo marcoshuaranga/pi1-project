@@ -96,8 +96,12 @@ crudo: 154 tickets modificados (7 títulos y 147 soluciones), propagados a `tick
 candidatos NER restantes son falsos positivos ("srta." sola ×84, "domino" ×32). F1 y Recall@5 por categoría no
 cambian al re-medir el golden set.
 
-**Pendiente.** Un artículo KEDB ya validado (`KEDB-200ACA0A962F`) cita en un ejemplo un nombre de usuario real; no se
-editó por estar validado por el experto. El caché `embedding_cache.json` (1.5 GB, no versionado) conserva los
+**Artículo KEDB.** `KEDB-200ACA0A962F` (validado) citaba en un ejemplo un nombre de usuario real. Se reemplazó por
+el marcador `<usuario>` mediante `KedbLifecycle.update`: sigue `validado`, pasa a versión 2 y se republicó en Markdown
+y en Chroma (respaldo previo de la base: `data/kedb_backup/kedb_2026-12-06_pre_edicion_usuario.db`). Es un cambio de
+anonimización, no de contenido técnico; el experto no lo ha vuelto a revisar.
+
+**Pendiente.** El caché `embedding_cache.json` (1.5 GB, no versionado) conserva los
 vectores anteriores de esos 154 tickets: una reingesta completa que lo reutilice reintroduciría esos embeddings.
 
 La cobertura de las reglas es parcial: nombres sin tratamiento, o sin marca de credencial, pueden quedar fuera. La cifra
