@@ -53,6 +53,7 @@ class ClassifierAgent:
             cat = self._keyword_fallback(texto)
             return {"categoria": cat, "confianza": 0.5, "top3": [{"categoria": cat, "score": 0.5}]}
 
+        vecino = metas[0] if metas and isinstance(metas[0], dict) else {}
         votes: Counter = Counter()
         scores: dict[str, list[float]] = {}
         for meta, dist in zip(metas, distances, strict=False):
@@ -81,6 +82,9 @@ class ClassifierAgent:
             "confianza": round(confianza, 3),
             "top3": top3,
             "similitud_vecinos": round(top_score, 3),
+            # Vecino más cercano: el Priorizador estima con él la recurrencia histórica.
+            "titulo_vecino": vecino.get("titulo"),
+            "similitud_vecino": round(1.0 - distances[0], 3) if distances else None,
         }
 
     def _keyword_fallback(self, texto: str) -> str:

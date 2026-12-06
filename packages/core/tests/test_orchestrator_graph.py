@@ -96,8 +96,66 @@ def test_step_classify_projects_only_categoria_and_confianza_into_state():
 
 
 class FakePrioritizer:
-    def prioritize(self, texto, categoria):
+    def __init__(self):
+        self.context = None
+
+    def prioritize(self, texto, categoria, context=None):
+        self.context = context
         return {"prioridad": "Alta", "score": 0.71, "justificacion": {"impacto_servicio_ciudadano": 0.3}}
+
+
+class FakeRecurrencia:
+    def __init__(self, valor):
+        self.valor = valor
+        self.llamadas = []
+
+    def estimar(self, titulo_vecino, similitud_vecino):
+        self.llamadas.append((titulo_vecino, similitud_vecino))
+        return self.valor
+
+
+class FakeClassifierConVecino:
+    def classify(self, texto):
+        return {
+            "categoria": "VPN",
+            "confianza": 0.9,
+            "titulo_vecino": "VPN - No conecta",
+            "similitud_vecino": 0.82,
+        }
+
+
+def test_step_classify_lleva_el_vecino_al_estado_para_el_priorizador():
+    orch = _orchestrator(classifier=FakeClassifierConVecino())
+
+    updates, _ = orch._step_classify({"texto_anon": "..."})
+
+    assert updates["titulo_vecino"] == "VPN - No conecta"
+    assert updates["similitud_vecino"] == 0.82
+
+
+def test_step_prioritize_pasa_la_recurrencia_historica_del_vecino():
+    prioritizer = FakePrioritizer()
+    recurrencia = FakeRecurrencia(0.93)
+    orch = _orchestrator(prioritizer=prioritizer, recurrencia=recurrencia)
+
+    orch._step_prioritize(
+        {"texto_anon": "...", "categoria": "VPN", "titulo_vecino": "VPN - No conecta",
+         "similitud_vecino": 0.82}
+    )
+
+    assert recurrencia.llamadas == [("VPN - No conecta", 0.82)]
+    assert prioritizer.context == {"recurrencia": 0.93}
+
+
+def test_step_prioritize_sin_estimacion_deja_la_heuristica():
+    prioritizer = FakePrioritizer()
+    orch = _orchestrator(prioritizer=prioritizer, recurrencia=FakeRecurrencia(None))
+
+    orch._step_prioritize(
+        {"texto_anon": "...", "categoria": "VPN", "titulo_vecino": "x", "similitud_vecino": 0.5}
+    )
+
+    assert prioritizer.context == {}
 
 
 def test_step_prioritize_renames_justificacion_key_for_state():

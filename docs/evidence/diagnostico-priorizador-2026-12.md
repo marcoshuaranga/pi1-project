@@ -2,7 +2,7 @@
 
 > **Etiqueta de evidencia: proxy.** No hay prioridades de referencia: `prioridad_original` viene
 > vacía en `tickets_eval.json` y la prioridad GLPI está colapsada (95.9 % «Media», `knowledge/16`).
-> Este documento diagnostica y propone opciones; **no cambia** código ni configuración.
+> Este documento diagnostica y propone opciones. La sección 5 registra la primera corrección implementada.
 
 ## 1. El problema
 
@@ -62,7 +62,29 @@ incidencia es Alta?», y el desglose mostraría factores por defecto.
 2. **Después, recalibrar los cortes** con un rotulado experto de prioridad sobre una muestra (por ejemplo, los mismos 200 del golden set, con la columna de prioridad que hoy no existe). Eso permite medir el acuerdo y no solo la distribución.
 3. **En el documento de tesis**, mientras tanto, el criterio «diferenciación ≤ 70 %» debe reportarse como **no alcanzado** (99.0 % «Media» en eval), con este diagnóstico como causa y plan. Si algún capítulo lo reporta como cumplido, hay una discrepancia que corregir.
 
-## 5. Reproducción
+## 5. Implementado: recurrencia real con gemelo semántico (5-dic-2026)
+
+Se aplicó la primera recomendación (ADR-0007, actualización del 5-dic-2026). Un ticket nuevo es
+texto libre, así que no se busca su título exacto. El Orquestador toma el vecino `train` más
+cercano que ya consulta el Clasificador. Si ese vecino es un gemelo (similitud ≥
+`recurrencia_similitud_gemelo`, 0.7), la recurrencia es el percentil de la frecuencia de su
+título. Sin gemelo se mantiene la heurística: valor neutro 0.4, que no castiga lo desconocido.
+Los demás factores no cambian.
+
+Simulación (proxy) sobre una muestra aleatoria de 800 tickets de `tickets_eval` (semilla 42).
+Solo 169 tenían vector de título en la caché local; se usaron esos para no llamar a la API de
+embeddings. Es una muestra sesgada hacia títulos ya vistos, y n es pequeño.
+
+| | Baja | Media | Alta | Crítica | ¿Cumple ≤ 70 %? |
+|---|---|---|---|---|---|
+| Vigente (misma muestra) | 0 % | 100 % | 0 % | 0 % | No |
+| Con recurrencia real | 19.5 % | **80.5 %** | 0 % | 0 % | **No** |
+
+- El 88.8 % de la muestra tiene gemelo (similitud mediana 0.827). La recurrencia estimada va de 0.155 (p10) a 0.762 (p90).
+- El puntaje pasa de 15 a 64 valores distintos, y «Baja» deja de ser imposible: los gemelos de títulos poco repetidos bajan legítimamente.
+- **Por sí sola, la recurrencia no alcanza el criterio.** Con un peso de 0.20 no sube ningún ticket a «Alta». Hacen falta las señales de impacto, SLA y criticidad (sección 4, pendientes del patrocinador).
+
+## 6. Reproducción
 
 Se ejecuta en el contenedor `worker` con `PrioritizerAgent` sin modificar y `tickets_train.json` /
 `tickets_eval.json` de `data/processed/` (locales). Los números de la sección 3 provienen de una

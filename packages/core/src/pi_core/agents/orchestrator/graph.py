@@ -19,6 +19,7 @@ from pi_core.schemas import (
     SolucionSugerida,
     TicketResponse,
 )
+from pi_core.services.recurrencia import get_recurrencia_historica
 
 _on_event_ctx: ContextVar[Callable[[PipelineEvento], None] | None] = ContextVar(
     "orchestrator_on_event", default=None
@@ -31,6 +32,8 @@ class PipelineState(TypedDict, total=False):
     texto_anon: str
     categoria: str
     confianza: float
+    titulo_vecino: str
+    similitud_vecino: float
     prioridad: str
     justificacion_prioridad: dict
     soluciones: list
@@ -43,6 +46,7 @@ class Orchestrator:
         self.anonymizer = get_anonymizer()
         self.classifier = ClassifierAgent()
         self.prioritizer = PrioritizerAgent()
+        self.recurrencia = get_recurrencia_historica()
         self.rag = RAGAgent()
         self.on_event = on_event
         self.graph = self._build_graph()
@@ -94,10 +98,21 @@ class Orchestrator:
 
     def _step_classify(self, state: PipelineState) -> tuple[dict, dict]:
         out = self.classifier.classify(state["texto_anon"])
-        return {"categoria": out["categoria"], "confianza": out["confianza"]}, out
+        updates = {"categoria": out["categoria"], "confianza": out["confianza"]}
+        if out.get("titulo_vecino"):
+            updates["titulo_vecino"] = out["titulo_vecino"]
+            updates["similitud_vecino"] = out.get("similitud_vecino")
+        return updates, out
 
     def _step_prioritize(self, state: PipelineState) -> tuple[dict, dict]:
-        out = self.prioritizer.prioritize(state["texto_anon"], state["categoria"])
+        context = {}
+        if state.get("titulo_vecino"):
+            recurrencia = self.recurrencia.estimar(
+                state["titulo_vecino"], state.get("similitud_vecino")
+            )
+            if recurrencia is not None:
+                context["recurrencia"] = recurrencia
+        out = self.prioritizer.prioritize(state["texto_anon"], state["categoria"], context)
         updates = {
             "prioridad": out["prioridad"],
             "justificacion_prioridad": out["justificacion"],
