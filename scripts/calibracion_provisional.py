@@ -1,7 +1,7 @@
 """Calibración provisional de umbrales (PI-56) — proxy (golden set sin confirmación experta).
 
 No modifica código ni configuración: replica fuera de línea la lógica vigente del Clasificador
-(C3), del Agente RAG (ADR-0012), del Generador KEDB (ADR-0007) y del Priorizador (C4) y barre
+(C3), del Agente RAG (ADR-0012), del Generador KEDB (ADR-0014) y del Priorizador (C4) y barre
 sus umbrales sobre el golden set actual (`golden_set_sample.json`, mismo universo que C9).
 
 Sin llamadas a servicios externos: el vector de consulta de cada ticket del golden set es el

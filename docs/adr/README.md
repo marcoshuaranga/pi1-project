@@ -16,6 +16,12 @@ This folder contains the project’s design decisions and technical trade-offs.
 - [0010-uv-workspace-monorepo-split.md](0010-uv-workspace-monorepo-split.md)
 - [0011-feature-flags-funcionales.md](0011-feature-flags-funcionales.md)
 - [0012-no-inventar-contenido-en-el-indice-de-tickets.md](0012-no-inventar-contenido-en-el-indice-de-tickets.md)
+- [0013-normalized-title-families-for-kedb.md](0013-normalized-title-families-for-kedb.md)
+- [0014-semantic-ticket-title-families.md](0014-semantic-ticket-title-families.md)
+
+## Supersession chain (KEDB generation strategy)
+
+ADR-0005 (HDBSCAN) → ADR-0013 (exact normalized-title families) → ADR-0014 (semantic title families, current default). Older ADRs are kept for history. ADR-0013 and ADR-0014 were originally filed as 0006 and 0007 and were renumbered to avoid clashing with ADR-0006 (conditional routing) and ADR-0007 (priority formula), which are cited elsewhere by those numbers.
 
 ## When to read these
 

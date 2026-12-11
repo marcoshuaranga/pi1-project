@@ -1,6 +1,6 @@
 # Normalized title families for KEDB generation
 
-_Supersedes the automatic HDBSCAN-first generation strategy in ADR-0005._
+_Supersedes the automatic HDBSCAN-first generation strategy in [ADR-0005](0005-hdbscan-for-kedb-clustering.md). Itself superseded for automatic generation by [ADR-0014](0014-semantic-ticket-title-families.md). Numbered ADR-0013 (originally filed as 0006) to avoid a clash with the conditional-routing ADR-0006._
 
 ## Status
 

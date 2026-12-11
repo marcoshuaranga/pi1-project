@@ -1,6 +1,6 @@
 # HDBSCAN for KEDB clustering
 
-_Also referenced elsewhere in this repo as **ADR-05**._
+_Also referenced elsewhere in this repo as **ADR-05**. As the automatic generation strategy it was superseded by [ADR-0013](0013-normalized-title-families-for-kedb.md) and then [ADR-0014](0014-semantic-ticket-title-families.md); HDBSCAN remains only as a sampled diagnostic path._
 
 GeneradorKEDB groups resolved tickets before synthesizing a KEDB article per group. We use HDBSCAN over K-Means for this clustering step.
 

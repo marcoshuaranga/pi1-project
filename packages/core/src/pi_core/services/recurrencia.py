@@ -2,7 +2,7 @@
 
 Un ticket nuevo es texto libre, así que no se busca su título exacto: se toma el vecino más
 cercano del split `train` que ya consulta el Clasificador. Si es un gemelo semántico (similitud
-≥ `recurrencia_similitud_gemelo`, 0.7 como en ADR-0007), la recurrencia es el percentil de la
+≥ `recurrencia_similitud_gemelo`, 0.7 como en ADR-0014), la recurrencia es el percentil de la
 frecuencia de su título normalizado, ponderado por tickets: la fracción de tickets de train
 cuyo título se repite como mucho lo mismo. Sin gemelo o sin histórico no hay estimación, y el
 Priorizador conserva su heurística (valor por defecto neutro), para no castigar lo desconocido.

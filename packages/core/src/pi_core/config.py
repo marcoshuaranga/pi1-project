@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     # se usa el umbral vigente (umbral_duplicado_kedb). Env: RAG_UMBRAL_KEDB.
     rag_umbral_kedb: float | None = Field(default=None, ge=0, le=1)
     # Priorizador (ADR-0007): el vecino más cercano del Clasificador cuenta como gemelo histórico
-    # a partir de esta similitud (0.7, criterio de títulos gemelos de ADR-0007). Env:
+    # a partir de esta similitud (0.7, criterio de títulos gemelos de ADR-0014). Env:
     # RECURRENCIA_SIMILITUD_GEMELO.
     recurrencia_similitud_gemelo: float = Field(default=0.7, ge=0, le=1)
 

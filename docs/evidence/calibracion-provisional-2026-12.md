@@ -40,10 +40,10 @@ comparables con C9; los **niveles absolutos** deben citarse desde C9.
 | U2 | `rag_min_solucion_chars` (ADR-0012) | `config.py`, env `RAG_MIN_SOLUCION_CHARS` | 80 | Sí |
 | U3 | `rag_umbral_kedb` (KEDB primero en el Top-5) | `config.py`, env `RAG_UMBRAL_KEDB` | sin valor propio, hereda 0.85 | **No**: 0 artículos validados indexados |
 | U4 | `umbral_duplicado_kedb` (HU12 CA3) | `config.py` | 0.85 | **No**: mismo motivo, y además no hay pares rotulados como duplicados |
-| U5 | `kedb_semantic_distance_threshold` (ADR-0007) | `config.py` | 0.30 | Parcial: pares del golden set + pureza de categoría GLPI |
+| U5 | `kedb_semantic_distance_threshold` (ADR-0014) | `config.py` | 0.30 | Parcial: pares del golden set + pureza de categoría GLPI |
 | U6 | `kedb_cluster_min_size` | `config.py` | 5 | Parcial (junto con U5) |
 | U7 | Cortes del Priorizador | `prioritizer/agent.py`, fijos en el código | 0.75 / 0.55 / 0.35 | **No hay verdad de terreno**: solo se describe la distribución |
-| — | Parámetros fijos relacionados (no son umbrales configurables) | k del kNN = 15, Top-K = 5, `SOLUCION_MIN_CHARS` = 20 (HU12), coherencia ADR-0007 (mayoría < 60 %, > 30 títulos) | — | Solo k del kNN y Top-K, como información |
+| — | Parámetros fijos relacionados (no son umbrales configurables) | k del kNN = 15, Top-K = 5, `SOLUCION_MIN_CHARS` = 20 (HU12), coherencia ADR-0014 (mayoría < 60 %, > 30 títulos) | — | Solo k del kNN y Top-K, como información |
 
 ## 3. Resultados por umbral
 
@@ -175,7 +175,7 @@ tickets. Es un conteo sobre el universo procesado, no la cifra canónica de `kno
 Métricas:
 
 - **Pureza GLPI**: participación media de la categoría mayoritaria (la regla de coherencia usa < 60 %).
-- **Marcadas**: familias que la regla de coherencia de ADR-0007 marcaría.
+- **Marcadas**: familias que la regla de coherencia de ADR-0014 marcaría.
 - **Precisión de pares golden**: de los pares de tickets del golden set que caen en la misma familia, qué fracción comparte `categoria_gold`. Es un proxy grueso: misma categoría no implica mismo problema.
 
 | Distancia | Familias (mín. 3) | Familias (mín. 5) | Familias (mín. 10) | Cobertura tickets (mín. 5) | Cobertura recurrentes (mín. 5) | Pureza GLPI | Marcadas (mín. 5) | Precisión pares golden (pares) |
