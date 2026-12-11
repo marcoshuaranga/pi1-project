@@ -17,6 +17,33 @@ flowchart LR
 
 El ciclo se cierra cuando un artículo validado por el experto pasa a ser fuente de las siguientes recuperaciones. Detalle en [docs/architecture/overview.md](docs/architecture/overview.md).
 
+## Arquitectura en una vista
+
+```mermaid
+flowchart LR
+    UI[web<br/>React] -->|REST + WS| API[api<br/>FastAPI]
+    API --> CORE[packages/core<br/>agentes y servicios]
+    API -->|jobs| RQ[(Redis)] --> WK[worker<br/>arq] --> CORE
+    PL[pipeline<br/>ingesta] --> CORE
+    CORE --> CH[(ChromaDB)]
+    CORE --> ST[(SQLite + KEDB .md)]
+    CORE --> LL[LiteLLM]
+```
+
+El ticket se procesa de forma síncrona en la API; la generación KEDB y la evaluación corren en el worker (ADR-0009). Diagrama completo en [docs/architecture/overview.md](docs/architecture/overview.md).
+
+## Estructura del repo
+
+| Carpeta | Contenido |
+|---|---|
+| `packages/core/` | `pi_core`: agentes, servicios, storage, evaluación y esquemas |
+| `apps/api/` · `apps/worker/` · `apps/pipeline/` | API REST + WebSocket · jobs asíncronos · ingesta por lotes |
+| `web/` | Interfaz React (Operador, Experto, Coordinador) |
+| `docs/` · `specs/` · `demo/` | ADR y arquitectura · contratos y baseline · guion de demo |
+| `scripts/` · `data/` | Evaluación, golden sets y despliegue · datos (el export real no se versiona) |
+
+Mapa por módulo, con responsabilidades y dónde tocar según la tarea: [docs/architecture/repo-map.md](docs/architecture/repo-map.md).
+
 ## Cómo leer este repo
 
 1. [CONTEXT.md](CONTEXT.md): glosario de dominio y lenguaje canónico (el código mezcla términos en español e inglés).

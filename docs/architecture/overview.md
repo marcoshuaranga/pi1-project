@@ -60,6 +60,80 @@ flowchart LR
 
 The ticket pipeline runs synchronously inside the API; KEDB generation and evaluation run as asynchronous jobs in the worker ([ADR-0009](../adr/0009-sync-ticket-pipeline-async-kedb-jobs.md)).
 
+### Architecture diagram
+
+Servicios de `compose.yml` (puertos del host entre paréntesis) y los agentes de `pi_core` que ejecutan.
+
+```mermaid
+flowchart TB
+    subgraph Users[Usuarios]
+        Op[Operador]
+        Exp[Experto KEDB]
+        Co[Coordinador]
+    end
+
+    subgraph Front[web :3000]
+        UI[React + Vite]
+    end
+
+    subgraph Back[Backend Python]
+        API[api :8000<br/>FastAPI + WebSocket]
+        WK[worker<br/>arq]
+        PL[pipeline<br/>perfil pipeline]
+    end
+
+    subgraph Core[pi_core]
+        direction LR
+        ORQ[Orquestador LangGraph] --> ANO[Anonimizar] --> CLA[Clasificador] --> PRI[Priorizador] --> RAG[Agente RAG]
+        GEN[GeneradorKEDB]
+        LC[Ciclo de vida KEDB]
+    end
+
+    subgraph Data[Datos y servicios]
+        CH[(ChromaDB :8001)]
+        RD[(Redis :6379)]
+        SQ[(SQLite: sesiones)]
+        MD[(Artículos KEDB .md)]
+        LL[LiteLLM :4000]
+    end
+
+    Op & Exp & Co --> UI
+    UI -->|REST + WS| API
+    API -->|síncrono| ORQ
+    API -->|encola jobs| RD
+    RD --> WK
+    WK --> GEN
+    API --> LC
+    GEN --> MD
+    LC --> MD
+    PL -->|extract, anonymize, ingest, embed| CH
+    CLA & RAG & GEN --> CH
+    GEN -->|solo la síntesis| LL
+    API --> SQ
+```
+
+### Ticket sequence
+
+```mermaid
+sequenceDiagram
+    actor Op as Operador
+    participant W as web
+    participant A as api
+    participant O as Orquestador
+    participant C as ChromaDB
+    Op->>W: registra ticket
+    W->>A: POST /tickets
+    W->>A: WebSocket /ws/pipeline/{id}
+    A->>O: procesa (síncrono)
+    O-->>W: eventos por agente
+    O->>C: kNN y Top-5
+    C-->>O: vecinos y artículos validados
+    O-->>A: categoría, prioridad, Top-5
+    A-->>W: resultado
+```
+
+El ciclo se cierra por el otro lado: el job `generate_kedb` del worker produce un borrador, el Experto lo valida desde la UI y, ya validado, el artículo entra al índice que consulta el Agente RAG.
+
 ## 4. Key architectural decisions
 
 The project’s technical choices are captured in the ADRs under [docs/adr](../adr/README.md):
