@@ -1,0 +1,1562 @@
+[
+  {
+    "ticket_id": "68 885",
+    "titulo": "Nómina de Conductores - No puede ingresar a la aplicación",
+    "solucion_real": "Se atendió el caso de acuerdo a lo solicitado",
+    "candidatas": [
+      {
+        "item_id": "68 885#1",
+        "rank": 1,
+        "id": "81 135",
+        "tipo": "ticket",
+        "titulo": "STD - No puede ingresar a la aplicación",
+        "solucion": "Se le indicó que se esta presentando una falla en la aplicación y en breve será resuelto",
+        "score": 0.639
+      },
+      {
+        "item_id": "68 885#2",
+        "rank": 2,
+        "id": "70 231",
+        "tipo": "ticket",
+        "titulo": "SIGA Gestor - No puede ingresar a la aplicación",
+        "solucion": "Algunas funciones del SIGA GESTOR se encuentran inhabilitadas. Se esta verificando con el área de desarrollo.",
+        "score": 0.632
+      },
+      {
+        "item_id": "68 885#3",
+        "rank": 3,
+        "id": "20 165",
+        "tipo": "ticket",
+        "titulo": "SIGA Web - No puede ingresar a la aplicación",
+        "solucion": "Se le indicó que ingrese con el codigo de fotocheck y el numero de DNI. También se le indicó si desea restablecer que gestione ante la Oficina de Administración de Recursos Humanos",
+        "score": 0.62
+      },
+      {
+        "item_id": "68 885#4",
+        "rank": 4,
+        "id": "77 689",
+        "tipo": "ticket",
+        "titulo": "SIGA Gestor - No puede ingresar a la aplicación",
+        "solucion": "Buenas noches. Se procede a brindar el apoyo necesario para que pueda acceder a la aplicación SIGA Gestor de manera satisfactoria. Quedamos atentos a cualquier requerimiento adicional.",
+        "score": 0.618
+      },
+      {
+        "item_id": "68 885#5",
+        "rank": 5,
+        "id": "18 526",
+        "tipo": "ticket",
+        "titulo": "SIGA Web - No puede ingresar a la aplicación",
+        "solucion": "Se le indicó que verifique ingresando con el código de fotocheck y el numero de DNI. No pudo ingresar Se recomendó que se comunique con La Oficina de Administrador de Recursos Humanos para que restablezcan sus credenciales",
+        "score": 0.609
+      }
+    ]
+  },
+  {
+    "ticket_id": "69 035",
+    "titulo": "Impresora Multifuncional - Configurar impresora",
+    "solucion_real": "Se apoyo con la Instalación del driver de la impresora en la PC del MTC y si puede imprimir con normalidad.",
+    "candidatas": [
+      {
+        "item_id": "69 035#1",
+        "rank": 1,
+        "id": "33 625",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Configurar",
+        "solucion": "Configuración de la Impresora: La impresora ha sido configurada correctamente y está lista para imprimir.",
+        "score": 0.85
+      },
+      {
+        "item_id": "69 035#2",
+        "rank": 2,
+        "id": "32 887",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Configurar",
+        "solucion": "Se configuro a la impresora deseada del usuario como predeterminada en su equipo local.",
+        "score": 0.848
+      },
+      {
+        "item_id": "69 035#3",
+        "rank": 3,
+        "id": "30 329",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Configurar",
+        "solucion": "Impresora configurada correctamente en el equipo del usuario quedando completamente operativo.",
+        "score": 0.846
+      },
+      {
+        "item_id": "69 035#4",
+        "rank": 4,
+        "id": "55 334",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Configuración",
+        "solucion": "Se procedió a instalar los controladores de la impresora y se realizo pruebas de impresión.",
+        "score": 0.842
+      },
+      {
+        "item_id": "69 035#5",
+        "rank": 5,
+        "id": "36 986",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Configurar",
+        "solucion": "Se configuro la impresora tal cual el usuario lo solicito y se realizo una prueba de impresion correcta.",
+        "score": 0.841
+      }
+    ]
+  },
+  {
+    "ticket_id": "69 249",
+    "titulo": "Problemas para ingresar al correo electrónico.",
+    "solucion_real": "Se verificó el caso detectando que el correo pedía la autenticación de dos pasos. Se le ayudó a la usuaria a validar desde el teléfono anexado al correo electrónico. Se deja correo electrónico abierto y se dejó un icono de acceso rapido al buzón de su correo.",
+    "candidatas": [
+      {
+        "item_id": "69 249#1",
+        "rank": 1,
+        "id": "50 607",
+        "tipo": "ticket",
+        "titulo": "Problemas para ingresar correo institucional.",
+        "solucion": "Se verifico el correo detectando que el usuario estaba digitando mal su contraseña.",
+        "score": 0.763
+      },
+      {
+        "item_id": "69 249#2",
+        "rank": 2,
+        "id": "73 354",
+        "tipo": "ticket",
+        "titulo": "Problemas para ingresar al correo electrónico.",
+        "solucion": "Se procedió a configurar el correo electrónico de la usuaria en su laptop asignada del MTC.",
+        "score": 0.759
+      },
+      {
+        "item_id": "69 249#3",
+        "rank": 3,
+        "id": "70 253",
+        "tipo": "ticket",
+        "titulo": "Problemas para ingresar al correo electrónico.",
+        "solucion": "Se procedió a coordinar con el señor [NOMBRE] para solucionar el error. Se deja correo iniciado.",
+        "score": 0.733
+      },
+      {
+        "item_id": "69 249#4",
+        "rank": 4,
+        "id": "66 675",
+        "tipo": "ticket",
+        "titulo": "Problemas para ingresar al correo.",
+        "solucion": "Se verifico la CPU detectando que no tenia el proxy escrito. Se escribió el proxy solucionando el error.",
+        "score": 0.73
+      },
+      {
+        "item_id": "69 249#5",
+        "rank": 5,
+        "id": "40 643",
+        "tipo": "ticket",
+        "titulo": "Problemas para acceder a correo electronico.",
+        "solucion": "Se brindo el apoyo a usuaria con el ingreso a su correo brindando la conformidad del acceso, quedando operativo.",
+        "score": 0.728
+      }
+    ]
+  },
+  {
+    "ticket_id": "69 343",
+    "titulo": "Orden de Servicio - Actualizar vigencia.",
+    "solucion_real": "Se procedió en ampliar según lo solicitado.",
+    "candidatas": [
+      {
+        "item_id": "69 343#1",
+        "rank": 1,
+        "id": "49 370",
+        "tipo": "ticket",
+        "titulo": "Orden de Servicio - Actualizar vigencia.",
+        "solucion": "Se verificó que la lista adjunta tiene vigencia hasta el 01 de febrero del 2025.",
+        "score": 0.858
+      },
+      {
+        "item_id": "69 343#2",
+        "rank": 2,
+        "id": "5 224",
+        "tipo": "ticket",
+        "titulo": "De: Servicio OGTI - Mesa de Ayuda Enviado el:",
+        "solucion": "De acuerdo a lo solicitado se actualizo la vigencia de la O/S del colaborador indicado en el documento adjunto.",
+        "score": 0.591
+      },
+      {
+        "item_id": "69 343#3",
+        "rank": 3,
+        "id": "3 607",
+        "tipo": "ticket",
+        "titulo": "De: Servicio OGTI - Mesa de Ayuda Enviado el:",
+        "solucion": "Se actualizo la vigencia de los accesos informáticos de acuerdo a lo indicado en la O/S adjunta.",
+        "score": 0.584
+      },
+      {
+        "item_id": "69 343#4",
+        "rank": 4,
+        "id": "8 662",
+        "tipo": "ticket",
+        "titulo": "Actualizar vigencia de accesos según O/S",
+        "solucion": "Se actualizo la vigencia de la O/S del colaborador indicado en el documento adjunto.",
+        "score": 0.582
+      },
+      {
+        "item_id": "69 343#5",
+        "rank": 5,
+        "id": "7 396",
+        "tipo": "ticket",
+        "titulo": "Actualizar vigencia de accesos según O/S",
+        "solucion": "Se actualizo la vigencia de la O/S de colaborador indicado en el documento adjunto.",
+        "score": 0.58
+      }
+    ]
+  },
+  {
+    "ticket_id": "70 309",
+    "titulo": "Cuenta de usuario - Habilitar cuenta de usuario",
+    "solucion_real": "Se atendió de acuerdo a lo solicitado",
+    "candidatas": [
+      {
+        "item_id": "70 309#1",
+        "rank": 1,
+        "id": "65 418",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Habilitar cuenta.",
+        "solucion": "Se procederá en coordinar con el solicitante la configuración de la cuenta en el equipo que tengan destinado.",
+        "score": 0.797
+      },
+      {
+        "item_id": "70 309#2",
+        "rank": 2,
+        "id": "88 809",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Configuración",
+        "solucion": "se brindo el apoyo solicitado apoyándola con los accesos que requiere el usuario brindo su conformidad.",
+        "score": 0.723
+      },
+      {
+        "item_id": "70 309#3",
+        "rank": 3,
+        "id": "16 376",
+        "tipo": "ticket",
+        "titulo": "Configuración de perfil de usuario",
+        "solucion": "Se configuro el perfil de usuario, quedando habilitada la cuenta satisfactoriamente. Se configuro el perfil de usuario, quedando habilitada la cuenta satisfactoriamente.",
+        "score": 0.713
+      },
+      {
+        "item_id": "70 309#4",
+        "rank": 4,
+        "id": "93 127",
+        "tipo": "ticket",
+        "titulo": "Acceso de cuenta de usuario",
+        "solucion": "Se atendió la configuración de acceso a la cuenta de usuario y los requerimientos asignados",
+        "score": 0.71
+      },
+      {
+        "item_id": "70 309#5",
+        "rank": 5,
+        "id": "77 365",
+        "tipo": "ticket",
+        "titulo": "Activacion de cuenta de usuaria.",
+        "solucion": "Se brindo el apoyo con la activacion de la cuenta de la usuaria brindando la conformidad del acceso de ingreso.",
+        "score": 0.707
+      }
+    ]
+  },
+  {
+    "ticket_id": "70 386",
+    "titulo": "Cuenta de usuario - Habilitar cuenta de usuario",
+    "solucion_real": "Se atendió de acuerdo a lo solicitado",
+    "candidatas": [
+      {
+        "item_id": "70 386#1",
+        "rank": 1,
+        "id": "65 418",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Habilitar cuenta.",
+        "solucion": "Se procederá en coordinar con el solicitante la configuración de la cuenta en el equipo que tengan destinado.",
+        "score": 0.797
+      },
+      {
+        "item_id": "70 386#2",
+        "rank": 2,
+        "id": "88 809",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Configuración",
+        "solucion": "se brindo el apoyo solicitado apoyándola con los accesos que requiere el usuario brindo su conformidad.",
+        "score": 0.723
+      },
+      {
+        "item_id": "70 386#3",
+        "rank": 3,
+        "id": "16 376",
+        "tipo": "ticket",
+        "titulo": "Configuración de perfil de usuario",
+        "solucion": "Se configuro el perfil de usuario, quedando habilitada la cuenta satisfactoriamente. Se configuro el perfil de usuario, quedando habilitada la cuenta satisfactoriamente.",
+        "score": 0.713
+      },
+      {
+        "item_id": "70 386#4",
+        "rank": 4,
+        "id": "93 127",
+        "tipo": "ticket",
+        "titulo": "Acceso de cuenta de usuario",
+        "solucion": "Se atendió la configuración de acceso a la cuenta de usuario y los requerimientos asignados",
+        "score": 0.71
+      },
+      {
+        "item_id": "70 386#5",
+        "rank": 5,
+        "id": "77 365",
+        "tipo": "ticket",
+        "titulo": "Activacion de cuenta de usuaria.",
+        "solucion": "Se brindo el apoyo con la activacion de la cuenta de la usuaria brindando la conformidad del acceso de ingreso.",
+        "score": 0.707
+      }
+    ]
+  },
+  {
+    "ticket_id": "70 693",
+    "titulo": "Gestion de accesos informaticos",
+    "solucion_real": "Gestionado con operaciones",
+    "candidatas": [
+      {
+        "item_id": "70 693#1",
+        "rank": 1,
+        "id": "56 809",
+        "tipo": "ticket",
+        "titulo": "Configuracion de accesos informaticos",
+        "solucion": "Se confirma y valida correcto creación y se procede a gestionar los demás accesos. Atendido",
+        "score": 0.759
+      },
+      {
+        "item_id": "70 693#2",
+        "rank": 2,
+        "id": "60 561",
+        "tipo": "ticket",
+        "titulo": "Gestionar los accesos informáticos",
+        "solucion": "Se procede a revisar y se valida que el problema es general, se procedió a información al área de operaciones para su revisión.",
+        "score": 0.756
+      },
+      {
+        "item_id": "70 693#3",
+        "rank": 3,
+        "id": "33 860",
+        "tipo": "ticket",
+        "titulo": "Configuracion de accesos informaticos",
+        "solucion": "SE CONFIGURO LOS ACCESOS INFORMATICOS DE LA USUARIA DEJANDOLO CORRECTAMENTE OPERATIVO",
+        "score": 0.745
+      },
+      {
+        "item_id": "70 693#4",
+        "rank": 4,
+        "id": "47 929",
+        "tipo": "ticket",
+        "titulo": "Creacion de accesos informaticos",
+        "solucion": "Se configura cada usuario con sus respectivas credenciales, usuario valida y brinda conformidad.",
+        "score": 0.735
+      },
+      {
+        "item_id": "70 693#5",
+        "rank": 5,
+        "id": "40 868",
+        "tipo": "ticket",
+        "titulo": "Configuracion de accesos informaticos",
+        "solucion": "Se valida y confirma y se procede a gestionar los sistemas solicitados. Atendido",
+        "score": 0.735
+      }
+    ]
+  },
+  {
+    "ticket_id": "71 499",
+    "titulo": "Configurar el post firma en el correo institucional",
+    "solucion_real": "Se apoyo con la instalación de la firma del correo institucional.",
+    "candidatas": [
+      {
+        "item_id": "71 499#1",
+        "rank": 1,
+        "id": "81 498",
+        "tipo": "ticket",
+        "titulo": "Instalacion de post firma en correo.",
+        "solucion": "Se realizo la configuracion de la post firma en el correo institucional, brindando la conformidad la usuaria.",
+        "score": 0.806
+      },
+      {
+        "item_id": "71 499#2",
+        "rank": 2,
+        "id": "72 076",
+        "tipo": "ticket",
+        "titulo": "Configuracion de post firma.",
+        "solucion": "Se realizo la configuracion de la post firma del usuario realizando las pruebas de funcionamiento quedando operativo.",
+        "score": 0.728
+      },
+      {
+        "item_id": "71 499#3",
+        "rank": 3,
+        "id": "34 463",
+        "tipo": "ticket",
+        "titulo": "Correo Electrónico - Firma",
+        "solucion": "El incidente se cierra tras configurar la firma institucional en el correo del usuario, estableciéndola como predeterminada para el envío y la respuesta de correos.",
+        "score": 0.724
+      },
+      {
+        "item_id": "71 499#4",
+        "rank": 4,
+        "id": "31 329",
+        "tipo": "ticket",
+        "titulo": "Configuración de Correo Electrónico Institucional",
+        "solucion": "Se configura aplicativo, se realizan las validaciones, usuario brinda conformidad, [NOMBRE].",
+        "score": 0.72
+      },
+      {
+        "item_id": "71 499#5",
+        "rank": 5,
+        "id": "43 621",
+        "tipo": "ticket",
+        "titulo": "Configuración de Correo Electrónico Institucional.",
+        "solucion": "Se configura según lo solicitado, usuario valida y brinda conformidad. Atendido.",
+        "score": 0.714
+      }
+    ]
+  },
+  {
+    "ticket_id": "71 600",
+    "titulo": "Problemas con VPN (copia 43)",
+    "solucion_real": "Se valida la conexión y tiene problema con la aplicación global protect. se reinstalara la aplicación.",
+    "candidatas": [
+      {
+        "item_id": "71 600#1",
+        "rank": 1,
+        "id": "65 072",
+        "tipo": "ticket",
+        "titulo": "Problemas con VPN (copia 33)",
+        "solucion": "Se restablece conexión y se deja operativo, validando con le usuario asignado al equipo.",
+        "score": 0.84
+      },
+      {
+        "item_id": "71 600#2",
+        "rank": 2,
+        "id": "44 795",
+        "tipo": "ticket",
+        "titulo": "Problemas con VPN (copia 13)",
+        "solucion": "Se procede a restablecer la conexión de y se coordina el encendido del equipo se valida que ya pueda conectarse.",
+        "score": 0.808
+      },
+      {
+        "item_id": "71 600#3",
+        "rank": 3,
+        "id": "41 112",
+        "tipo": "ticket",
+        "titulo": "Problemas con VPN (copia 3)",
+        "solucion": "Se valida que puedan conectarse después de que sean habilitados con el grupo vpn correspondiente.",
+        "score": 0.775
+      },
+      {
+        "item_id": "71 600#4",
+        "rank": 4,
+        "id": "51 466",
+        "tipo": "ticket",
+        "titulo": "problemas de conexión vpn",
+        "solucion": "Problemas con conexion VPN. Se verifica que la cuenta se encontraba bloqueada. Se desbloquea y se hacen pruebas. Operativo",
+        "score": 0.676
+      },
+      {
+        "item_id": "71 600#5",
+        "rank": 5,
+        "id": "36 859",
+        "tipo": "ticket",
+        "titulo": "VPN - Configuración PC personal para Escritorio Remoto (copia 14)",
+        "solucion": "se llamó 3:50 3:51 4:12 no responde. 5:00 pm usuario indicó que esta en cita médica.",
+        "score": 0.654
+      }
+    ]
+  },
+  {
+    "ticket_id": "75 511",
+    "titulo": "Baja de accesos informaticos",
+    "solucion_real": "Gestionado con servidores",
+    "candidatas": [
+      {
+        "item_id": "75 511#1",
+        "rank": 1,
+        "id": "21 244",
+        "tipo": "ticket",
+        "titulo": "Se solicita la baja de accesos informaticos",
+        "solucion": "Usuarios no se dio de baja... usuarios han sido destacados a diferentes oficinas.",
+        "score": 0.692
+      },
+      {
+        "item_id": "75 511#2",
+        "rank": 2,
+        "id": "60 626",
+        "tipo": "ticket",
+        "titulo": "Baja de cuenta de usuario y accesos informáticos",
+        "solucion": "Se cierra ticket. Se comunicó al grupo de Servidores para que mañana a primera hora procedan con la baja de los buzones de correo.",
+        "score": 0.672
+      },
+      {
+        "item_id": "75 511#3",
+        "rank": 3,
+        "id": "38 541",
+        "tipo": "ticket",
+        "titulo": "Accesos informaticos",
+        "solucion": "Se configuro correctamente los accesos informáticos de la usuaria dejando todo operativo",
+        "score": 0.659
+      },
+      {
+        "item_id": "75 511#4",
+        "rank": 4,
+        "id": "70 660",
+        "tipo": "ticket",
+        "titulo": "Creacion de accesos informaticos",
+        "solucion": "Usuarios no tienen equipos informaticos. se les llamara para brindarles la informacion",
+        "score": 0.653
+      },
+      {
+        "item_id": "75 511#5",
+        "rank": 5,
+        "id": "56 688",
+        "tipo": "ticket",
+        "titulo": "Creacion de accesos informaticos",
+        "solucion": "Se procedió a configurar el acceso informático , pero la configuracion del siga mef no se pudo realizar por que salio que no tenia acceso.",
+        "score": 0.653
+      }
+    ]
+  },
+  {
+    "ticket_id": "76 198",
+    "titulo": "Conexión Remota.",
+    "solucion_real": "Se estableció la comunicación por correo electrónico y whatsapp sin éxito, se cierra el presente ticket.",
+    "candidatas": [
+      {
+        "item_id": "76 198#1",
+        "rank": 1,
+        "id": "73 427",
+        "tipo": "ticket",
+        "titulo": "Acceso Remoto",
+        "solucion": "Se procedió con la configuración para el acceso remoto quedando operativo la conexión.",
+        "score": 0.758
+      },
+      {
+        "item_id": "76 198#2",
+        "rank": 2,
+        "id": "93 540",
+        "tipo": "ticket",
+        "titulo": "Conexión remota",
+        "solucion": "Se atendió al usuario, realizando las validaciones y configuraciones para el acceso remoto (STD - ESCRITORIO REMOTO)",
+        "score": 0.752
+      },
+      {
+        "item_id": "76 198#3",
+        "rank": 3,
+        "id": "12 967",
+        "tipo": "ticket",
+        "titulo": "Acceso remoto",
+        "solucion": "Atendido. no se pudo realiza la conexion remota x que su S.O. no cuenta con el componente escritorio remoto",
+        "score": 0.724
+      },
+      {
+        "item_id": "76 198#4",
+        "rank": 4,
+        "id": "77 081",
+        "tipo": "ticket",
+        "titulo": "[NOMBRE] ACCESO REMOTO",
+        "solucion": "Se valido el acceso remoto de la usuaria, después de corregir el problema de conexión por REDES.",
+        "score": 0.724
+      },
+      {
+        "item_id": "76 198#5",
+        "rank": 5,
+        "id": "93 545",
+        "tipo": "ticket",
+        "titulo": "Conexión remota",
+        "solucion": "Se atendió al usuario, realizando la configuración del acceso remoto VPN de manera exitosa",
+        "score": 0.714
+      }
+    ]
+  },
+  {
+    "ticket_id": "76 637",
+    "titulo": "Resetero de contraseña del SIGA GESTOR",
+    "solucion_real": "Se envió al correo del usuario achavez sus nuevas credenciales de acceso al Siga Gestor",
+    "candidatas": [
+      {
+        "item_id": "76 637#1",
+        "rank": 1,
+        "id": "68 676",
+        "tipo": "ticket",
+        "titulo": "Problemas para ingresar al SIGA GESTOR.",
+        "solucion": "Se verifico el equipo detectando que la usuaria no encontraba las credenciales de ingreso al SIGA GESTOR. Se le indico que dichas credenciales se encontraban en su correo y se le ayudo a la usuaria ingresar al SIGA GESTOR.",
+        "score": 0.732
+      },
+      {
+        "item_id": "76 637#2",
+        "rank": 2,
+        "id": "27 794",
+        "tipo": "ticket",
+        "titulo": "SIGA GESTOR - funciones inoperativas",
+        "solucion": "Con el apoyo de [NOMBRE] se cambio la contraseña para el ingreso del Siga Gestor.",
+        "score": 0.728
+      },
+      {
+        "item_id": "76 637#3",
+        "rank": 3,
+        "id": "95 693",
+        "tipo": "ticket",
+        "titulo": "Acceso al SIGA",
+        "solucion": "Se atendió al usuario, realizando la configuración para el acceso al SIGA GESTOR",
+        "score": 0.726
+      },
+      {
+        "item_id": "76 637#4",
+        "rank": 4,
+        "id": "70 529",
+        "tipo": "ticket",
+        "titulo": "Configuración del SIGA GESTOR",
+        "solucion": "Se configuró el SIGA GESTOR en el equipo del usuario validando el ingreso de la usuaria correctamente.",
+        "score": 0.723
+      },
+      {
+        "item_id": "76 637#5",
+        "rank": 5,
+        "id": "85 762",
+        "tipo": "ticket",
+        "titulo": "acceso al SIGA GESTOR",
+        "solucion": "se le brindo el apoyo para que pueda ingresar con sus credenciales que le llego por correo al usuario y se logro ingresar al SIGA GESTOR, usuario brinda su conformidad",
+        "score": 0.722
+      }
+    ]
+  },
+  {
+    "ticket_id": "76 884",
+    "titulo": "Cuenta de usuario bloqueada",
+    "solucion_real": "Se cierra ticket por estar fuera del indicador SLA.",
+    "candidatas": [
+      {
+        "item_id": "76 884#1",
+        "rank": 1,
+        "id": "78 566",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Se desbloqueo la cuenta del usuario ya que estaba poniendo mal su clave de acceso",
+        "score": 0.86
+      },
+      {
+        "item_id": "76 884#2",
+        "rank": 2,
+        "id": "93 836",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueado.",
+        "solucion": "Se logró proceder con el desbloqueo de la cuenta, se le indicó al usuario que realice la verificación.",
+        "score": 0.832
+      },
+      {
+        "item_id": "76 884#3",
+        "rank": 3,
+        "id": "37 171",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Usuario indica que se restablecido la contraseña y ya puede ingresar con normalidad",
+        "score": 0.829
+      },
+      {
+        "item_id": "76 884#4",
+        "rank": 4,
+        "id": "40 512",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Se validó en el AD que la cuenta de la usuaria; asimismo, se reforzó el desbloqueo.",
+        "score": 0.822
+      },
+      {
+        "item_id": "76 884#5",
+        "rank": 5,
+        "id": "48 934",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Se le indicó al usuario que deberá solicitar con formulario para la creación de usuario nuevo.",
+        "score": 0.822
+      }
+    ]
+  },
+  {
+    "ticket_id": "76 901",
+    "titulo": "Cuenta de [NOMBRE] - ampliación de vigencia (copia 731)",
+    "solucion_real": "Se activó cuenta según lo solicitado por su coordinador",
+    "candidatas": [
+      {
+        "item_id": "76 901#1",
+        "rank": 1,
+        "id": "53 554",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - ampliación de vigencia (copia 527)",
+        "solucion": "De manera excepcional se amplió vigencia de la cuenta por 3 días útiles Se atendió según O.S.",
+        "score": 0.836
+      },
+      {
+        "item_id": "76 901#2",
+        "rank": 2,
+        "id": "86 727",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - ampliación de vigencia (copia 843)",
+        "solucion": "Atendido a excepción de EQUIAPAZA TEBES CELIA SOLEDAD cuya cuenta venció el 25 junio.",
+        "score": 0.83
+      },
+      {
+        "item_id": "76 901#3",
+        "rank": 3,
+        "id": "60 458",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - ampliación de vigencia (copia 417)",
+        "solucion": "De manera excepcional se activó cuenta por 3 días útiles, según lo solicitado Se atendió según O.S.",
+        "score": 0.825
+      },
+      {
+        "item_id": "76 901#4",
+        "rank": 4,
+        "id": "82 391",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - ampliación de vigencia (copia 791)",
+        "solucion": "De manera excepcional se activó cuenta(s) por 3 días útiles, según lo solicitado",
+        "score": 0.822
+      },
+      {
+        "item_id": "76 901#5",
+        "rank": 5,
+        "id": "87 388",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - ampliación de vigencia (copia 869)",
+        "solucion": "De manera excepcional se activó cuenta(s) por 3 días calendario, según lo solicitado",
+        "score": 0.816
+      }
+    ]
+  },
+  {
+    "ticket_id": "78 647",
+    "titulo": "Problemas de Conexión con VPN.",
+    "solucion_real": "Se realizo la comunicación por celular sin éxito.",
+    "candidatas": [
+      {
+        "item_id": "78 647#1",
+        "rank": 1,
+        "id": "51 466",
+        "tipo": "ticket",
+        "titulo": "problemas de conexión vpn",
+        "solucion": "Problemas con conexion VPN. Se verifica que la cuenta se encontraba bloqueada. Se desbloquea y se hacen pruebas. Operativo",
+        "score": 0.777
+      },
+      {
+        "item_id": "78 647#2",
+        "rank": 2,
+        "id": "44 791",
+        "tipo": "ticket",
+        "titulo": "Problemas con VPN",
+        "solucion": "Se procede a restablecer la conexión de y se coordina el encendido del equipo se valida que ya pueda conectarse.",
+        "score": 0.771
+      },
+      {
+        "item_id": "78 647#3",
+        "rank": 3,
+        "id": "65 069",
+        "tipo": "ticket",
+        "titulo": "Problemas con VPN",
+        "solucion": "Se restablece conexión y se deja operativo, validando con le usuario asignado al equipo.",
+        "score": 0.768
+      },
+      {
+        "item_id": "78 647#4",
+        "rank": 4,
+        "id": "42 417",
+        "tipo": "ticket",
+        "titulo": "Problemas para acceder al VPN.",
+        "solucion": "Se actualizo las credenciales del usuario y se procedió a conectar la VPN. El usuario brindó su conformidad.",
+        "score": 0.748
+      },
+      {
+        "item_id": "78 647#5",
+        "rank": 5,
+        "id": "41 108",
+        "tipo": "ticket",
+        "titulo": "Problemas con VPN",
+        "solucion": "Se valida que puedan conectarse después de que sean habilitados con el grupo vpn correspondiente.",
+        "score": 0.743
+      }
+    ]
+  },
+  {
+    "ticket_id": "78 853",
+    "titulo": "Correo electrónico - Buzón lleno",
+    "solucion_real": "Se configuró Outlook para liberar espacio en el buzón de gmail, al trasladar los correos más antiguos a las carpetas de respaldo.",
+    "candidatas": [
+      {
+        "item_id": "78 853#1",
+        "rank": 1,
+        "id": "52 653",
+        "tipo": "ticket",
+        "titulo": "Correo electrónico - Buzón lleno",
+        "solucion": "Se libero espacio del usuario correctamente para que le lleguen los correos con normalidad.",
+        "score": 0.796
+      },
+      {
+        "item_id": "78 853#2",
+        "rank": 2,
+        "id": "79 353",
+        "tipo": "ticket",
+        "titulo": "Correo - Buzón lleno",
+        "solucion": "Correo quedó con espacio suficiente en buzón. [82bcba20-e509fb39-687804fd4e3923.[DNI]]",
+        "score": 0.785
+      },
+      {
+        "item_id": "78 853#3",
+        "rank": 3,
+        "id": "94 633",
+        "tipo": "ticket",
+        "titulo": "Correo electrónico - Buzón lleno",
+        "solucion": "se pasaron correos pasados al pst ya creado, se valido que se libero el espacio en su bandeja de entrada",
+        "score": 0.77
+      },
+      {
+        "item_id": "78 853#4",
+        "rank": 4,
+        "id": "28 143",
+        "tipo": "ticket",
+        "titulo": "Correo electrónico - Buzón lleno",
+        "solucion": "Se movió los correos antiguos a un archivo PST, liberando espacio del buzón, quedando usuario conforme",
+        "score": 0.769
+      },
+      {
+        "item_id": "78 853#5",
+        "rank": 5,
+        "id": "36 666",
+        "tipo": "ticket",
+        "titulo": "Correo electrónico - Buzón lleno",
+        "solucion": "Se procedió a eliminar los correos de la papelera. Sin embargo el almacenamiento sigue en 90% lleno. Se recomienda guardar los correos en un PST, pero la usuaria no tiene una PC asignada.",
+        "score": 0.765
+      }
+    ]
+  },
+  {
+    "ticket_id": "80 154",
+    "titulo": "Cuenta de usuario - Habilitar cuenta de usuario",
+    "solucion_real": "Se atendió de acuerdo a lo solicitado",
+    "candidatas": [
+      {
+        "item_id": "80 154#1",
+        "rank": 1,
+        "id": "65 418",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Habilitar cuenta.",
+        "solucion": "Se procederá en coordinar con el solicitante la configuración de la cuenta en el equipo que tengan destinado.",
+        "score": 0.797
+      },
+      {
+        "item_id": "80 154#2",
+        "rank": 2,
+        "id": "88 809",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Configuración",
+        "solucion": "se brindo el apoyo solicitado apoyándola con los accesos que requiere el usuario brindo su conformidad.",
+        "score": 0.723
+      },
+      {
+        "item_id": "80 154#3",
+        "rank": 3,
+        "id": "16 376",
+        "tipo": "ticket",
+        "titulo": "Configuración de perfil de usuario",
+        "solucion": "Se configuro el perfil de usuario, quedando habilitada la cuenta satisfactoriamente. Se configuro el perfil de usuario, quedando habilitada la cuenta satisfactoriamente.",
+        "score": 0.713
+      },
+      {
+        "item_id": "80 154#4",
+        "rank": 4,
+        "id": "93 127",
+        "tipo": "ticket",
+        "titulo": "Acceso de cuenta de usuario",
+        "solucion": "Se atendió la configuración de acceso a la cuenta de usuario y los requerimientos asignados",
+        "score": 0.71
+      },
+      {
+        "item_id": "80 154#5",
+        "rank": 5,
+        "id": "77 365",
+        "tipo": "ticket",
+        "titulo": "Activacion de cuenta de usuaria.",
+        "solucion": "Se brindo el apoyo con la activacion de la cuenta de la usuaria brindando la conformidad del acceso de ingreso.",
+        "score": 0.707
+      }
+    ]
+  },
+  {
+    "ticket_id": "80 411",
+    "titulo": "Problemas con std",
+    "solucion_real": "Se restablece credenciales y se valida que ya pueda abrir sus archivos.",
+    "candidatas": [
+      {
+        "item_id": "80 411#1",
+        "rank": 1,
+        "id": "71 904",
+        "tipo": "ticket",
+        "titulo": "Problemas con std",
+        "solucion": "Se restablece conexión con std y se valida que ya puedan abrir archivos del std.",
+        "score": 0.771
+      },
+      {
+        "item_id": "80 411#2",
+        "rank": 2,
+        "id": "76 240",
+        "tipo": "ticket",
+        "titulo": "Problemas con std",
+        "solucion": "Se restablece contraseña y se valida que ya pueda abrir archivos adjuntos del std.",
+        "score": 0.718
+      },
+      {
+        "item_id": "80 411#3",
+        "rank": 3,
+        "id": "73 710",
+        "tipo": "ticket",
+        "titulo": "Problemas con std",
+        "solucion": "Se restablece conexión y se elimina contraseña antigua guardada y se valida que ya pueda abrir los archivos adjuntos en el std.",
+        "score": 0.705
+      },
+      {
+        "item_id": "80 411#4",
+        "rank": 4,
+        "id": "66 864",
+        "tipo": "ticket",
+        "titulo": "Problemas con std",
+        "solucion": "Se verifica y se perdió conexión con el visor de archivo, se valida que un incidente general el cual ya fue resuelto.",
+        "score": 0.705
+      },
+      {
+        "item_id": "80 411#5",
+        "rank": 5,
+        "id": "61 764",
+        "tipo": "ticket",
+        "titulo": "Problemas con STD",
+        "solucion": "Se borra credenciales antiguas guardadas y se vuelve a establecer conexión con el std, se deja operativo.",
+        "score": 0.679
+      }
+    ]
+  },
+  {
+    "ticket_id": "82 091",
+    "titulo": "Configuración del Global Protect y acceso remoto.",
+    "solucion_real": "Se configuro el Global Protect y brindo el acceso remoto.",
+    "candidatas": [
+      {
+        "item_id": "82 091#1",
+        "rank": 1,
+        "id": "82 089",
+        "tipo": "ticket",
+        "titulo": "Configuración del Global Protect y acceso remoto.",
+        "solucion": "Se estableció comunicación con el usuario y se configuro el Global Protect y el acceso remoto.",
+        "score": 0.907
+      },
+      {
+        "item_id": "82 091#2",
+        "rank": 2,
+        "id": "82 016",
+        "tipo": "ticket",
+        "titulo": "Configuración del Global Protect y acceso remoto.",
+        "solucion": "Se estableció comunicación con la usuaria para establecer coordinaciones respectivas.",
+        "score": 0.871
+      },
+      {
+        "item_id": "82 091#3",
+        "rank": 3,
+        "id": "72 656",
+        "tipo": "ticket",
+        "titulo": "Configuración del Global Protect y acceso remoto.",
+        "solucion": "Se configuro el global protect y se estableció el acceso remoto a su equipo del MTC.",
+        "score": 0.869
+      },
+      {
+        "item_id": "82 091#4",
+        "rank": 4,
+        "id": "82 021",
+        "tipo": "ticket",
+        "titulo": "Configuración del Global Protect y acceso remoto.",
+        "solucion": "Se ingreso al Hostname del usuario para brindar acceso a su PC del MTC para teletrabajo.",
+        "score": 0.859
+      },
+      {
+        "item_id": "82 091#5",
+        "rank": 5,
+        "id": "72 653",
+        "tipo": "ticket",
+        "titulo": "Configuración del Global Protect y acceso remoto.",
+        "solucion": "Se realizo la comunicación telefónica con el usuario para las coordinaciones respectivas.",
+        "score": 0.851
+      }
+    ]
+  },
+  {
+    "ticket_id": "83 067",
+    "titulo": "Equipo de escritorio - Instalación",
+    "solucion_real": "Se instalo el equipo indicado por la usuaria.",
+    "candidatas": [
+      {
+        "item_id": "83 067#1",
+        "rank": 1,
+        "id": "94 631",
+        "tipo": "ticket",
+        "titulo": "Equipo de escritorio - Instalación",
+        "solucion": "se apoyo con la instalación de equipo para la usuaria, la misma brindo su conformidad",
+        "score": 0.827
+      },
+      {
+        "item_id": "83 067#2",
+        "rank": 2,
+        "id": "21 474",
+        "tipo": "ticket",
+        "titulo": "Equipo de escritorio - Instalación y configuración",
+        "solucion": "Se procedio a instalar y configurar un equipo de computo completo. el usuario brindo su conformidad.",
+        "score": 0.807
+      },
+      {
+        "item_id": "83 067#3",
+        "rank": 3,
+        "id": "94 752",
+        "tipo": "ticket",
+        "titulo": "Equipo de escritorio - Instalación",
+        "solucion": "se procedio a realizar la instalacion del equipo en una mesa del area de direccion",
+        "score": 0.791
+      },
+      {
+        "item_id": "83 067#4",
+        "rank": 4,
+        "id": "29 943",
+        "tipo": "ticket",
+        "titulo": "Equipo de escritorio - Instalación y configuración",
+        "solucion": "Se instaló equipo desconectado y se movió equipos según requerimiento quedando todo en orden.",
+        "score": 0.777
+      },
+      {
+        "item_id": "83 067#5",
+        "rank": 5,
+        "id": "92 793",
+        "tipo": "ticket",
+        "titulo": "Instalación de equipo de escritorio",
+        "solucion": "se llego a configurar he instalar el equipo en el sitio del usuario, el usuario brindo su conformidad",
+        "score": 0.754
+      }
+    ]
+  },
+  {
+    "ticket_id": "83 733",
+    "titulo": "STD Cero Papel - sin acceso al SharePoint",
+    "solucion_real": "Se eliminó contraseñas almacenadas en Windows y Google",
+    "candidatas": [
+      {
+        "item_id": "83 733#1",
+        "rank": 1,
+        "id": "64 060",
+        "tipo": "ticket",
+        "titulo": "STD Cero Papel - sin acceso al SharePoint (copia 20)",
+        "solucion": "Se restablecieron las credenciales del SharePoint para que pueda generar documentos.",
+        "score": 0.879
+      },
+      {
+        "item_id": "83 733#2",
+        "rank": 2,
+        "id": "29 975",
+        "tipo": "ticket",
+        "titulo": "STD Cero Papel - sin acceso al SharePoint",
+        "solucion": "se ejecutó lo que corresponde Se activó cuenta según lo solicitado por su coordinador",
+        "score": 0.868
+      },
+      {
+        "item_id": "83 733#3",
+        "rank": 3,
+        "id": "60 014",
+        "tipo": "ticket",
+        "titulo": "STD Cero Papel - sin acceso al SharePoint",
+        "solucion": "Se reseteó contraseña de cuenta de [NOMBRE] atendió según lo indicado/solicitado",
+        "score": 0.86
+      },
+      {
+        "item_id": "83 733#4",
+        "rank": 4,
+        "id": "55 462",
+        "tipo": "ticket",
+        "titulo": "STD Cero Papel - sin acceso al SharePoint",
+        "solucion": "Se reseteó contraseña de cuenta de [NOMBRE] se amplió vigencia hasta el 4 de Marzo",
+        "score": 0.86
+      },
+      {
+        "item_id": "83 733#5",
+        "rank": 5,
+        "id": "93 318",
+        "tipo": "ticket",
+        "titulo": "STD Cero Papel - sin acceso al SharePoint (copia 44)",
+        "solucion": "la usuaria se encuentra de vacaciones, es por ello que no se puede realizar los procedimientos adecuados para arreglar el problema",
+        "score": 0.859
+      }
+    ]
+  },
+  {
+    "ticket_id": "85 168",
+    "titulo": "Correo - buzón lleno",
+    "solucion_real": "Se apoyo en pasar todos los correos antiguos a un PST para que tenga espacio en su correo institucional.",
+    "candidatas": [
+      {
+        "item_id": "85 168#1",
+        "rank": 1,
+        "id": "79 353",
+        "tipo": "ticket",
+        "titulo": "Correo - Buzón lleno",
+        "solucion": "Correo quedó con espacio suficiente en buzón. [82bcba20-e509fb39-687804fd4e3923.[DNI]]",
+        "score": 0.834
+      },
+      {
+        "item_id": "85 168#2",
+        "rank": 2,
+        "id": "49 639",
+        "tipo": "ticket",
+        "titulo": "Correo - buzón lleno",
+        "solucion": "Se habilito Outlook y movieron correos antiguos al pst: gcabrera _2024 , liberando espacio correctamente. Atendido",
+        "score": 0.785
+      },
+      {
+        "item_id": "85 168#3",
+        "rank": 3,
+        "id": "44 303",
+        "tipo": "ticket",
+        "titulo": "Correo - buzón lleno",
+        "solucion": "Se traslado correos a archivo PST. se libero espacio del buzón - queda operativo.",
+        "score": 0.765
+      },
+      {
+        "item_id": "85 168#4",
+        "rank": 4,
+        "id": "52 653",
+        "tipo": "ticket",
+        "titulo": "Correo electrónico - Buzón lleno",
+        "solucion": "Se libero espacio del usuario correctamente para que le lleguen los correos con normalidad.",
+        "score": 0.764
+      },
+      {
+        "item_id": "85 168#5",
+        "rank": 5,
+        "id": "55 912",
+        "tipo": "ticket",
+        "titulo": "Correo - buzón lleno",
+        "solucion": "Se apoyo en pasar todos los correos antiguos a un PST para que tenga espacio en su correo institucional",
+        "score": 0.761
+      }
+    ]
+  },
+  {
+    "ticket_id": "87 135",
+    "titulo": "Directorio Activo - Cuenta de Bloqueada",
+    "solucion_real": "Se procedió con lo solicitado",
+    "candidatas": [
+      {
+        "item_id": "87 135#1",
+        "rank": 1,
+        "id": "81 889",
+        "tipo": "ticket",
+        "titulo": "Directorio Activo - Cuenta de Bloqueada",
+        "solucion": "Se apoyo en desbloquear la cuenta de dominio e ingresando con normalidad a su cuenta.",
+        "score": 0.852
+      },
+      {
+        "item_id": "87 135#2",
+        "rank": 2,
+        "id": "91 097",
+        "tipo": "ticket",
+        "titulo": "Directorio Activo - Cuenta de Bloqueada",
+        "solucion": "Se apoya en desbloquear la cuenta de dominio y luego se realizo las pruebas correspondientes eh ingresando con normalidad.",
+        "score": 0.822
+      },
+      {
+        "item_id": "87 135#3",
+        "rank": 3,
+        "id": "95 990",
+        "tipo": "ticket",
+        "titulo": "Directorio Activo - Cuenta Bloqueada",
+        "solucion": "Se apoyo en desbloquear la cuenta de dominio e ingresando con normalidad a la cuenta de dominio.",
+        "score": 0.821
+      },
+      {
+        "item_id": "87 135#4",
+        "rank": 4,
+        "id": "81 219",
+        "tipo": "ticket",
+        "titulo": "Directorio Activo - Cuenta Bloqueada",
+        "solucion": "El incidente se cierra tras realizar el desbloqueo de la cuenta de usuario en el Directorio Activo. Al solicitar la verificación, el usuario confirmó que logró iniciar sesión en su equipo sin inconvenientes.",
+        "score": 0.816
+      },
+      {
+        "item_id": "87 135#5",
+        "rank": 5,
+        "id": "59 701",
+        "tipo": "ticket",
+        "titulo": "Directorio Activo - Cuenta de usuario bloqueada",
+        "solucion": "Se apoyo en desbloquear su cuenta de dominio e ingresando con normalidad a su cuenta.",
+        "score": 0.802
+      }
+    ]
+  },
+  {
+    "ticket_id": "88 806",
+    "titulo": "Impresora multifuncional - Atasco de papel",
+    "solucion_real": "Se atendió el caso quedando conforme el usuario con la solución brindada.",
+    "candidatas": [
+      {
+        "item_id": "88 806#1",
+        "rank": 1,
+        "id": "71 124",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Atasco de papel",
+        "solucion": "Se quitó el papel que se encontraba atorado quedando completamente operativo para imprimir",
+        "score": 0.908
+      },
+      {
+        "item_id": "88 806#2",
+        "rank": 2,
+        "id": "46 792",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Atasco de papel",
+        "solucion": "se rerita papel atascado de los rodillos de la bandeja. Se hacen pruebas. operativo",
+        "score": 0.9
+      },
+      {
+        "item_id": "88 806#3",
+        "rank": 3,
+        "id": "57 416",
+        "tipo": "ticket",
+        "titulo": "Impresora Multifuncional - Atasco de papel",
+        "solucion": "Equipo presenta atasco de papel. Se retira las hojas. Se hacen pruebas. Operativo",
+        "score": 0.867
+      },
+      {
+        "item_id": "88 806#4",
+        "rank": 4,
+        "id": "61 461",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Atasco de papel",
+        "solucion": "Se quitó el papel de la impresora quedando completamente operativo para imprimir.",
+        "score": 0.864
+      },
+      {
+        "item_id": "88 806#5",
+        "rank": 5,
+        "id": "8 481",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - no imprime / Atasco de papel",
+        "solucion": "Se procedió a retirar el papel atascado, realizando las pruebas respectivas quedando usuario conforme",
+        "score": 0.863
+      }
+    ]
+  },
+  {
+    "ticket_id": "92 122",
+    "titulo": "Configuración de nueva IP para impresora multifuncional Kyocera TaskAlfa7003i",
+    "solucion_real": "Se procedió con la configuración de la nueva IP, logrando el usuario imprimir correctamente.",
+    "candidatas": [
+      {
+        "item_id": "92 122#1",
+        "rank": 1,
+        "id": "92 140",
+        "tipo": "ticket",
+        "titulo": "Configuración de nueva IP para impresora multifuncional Kyocera TaskAlfa7003",
+        "solucion": "Se procedió con la configuración de la nueva IP, logrando el usuario imprimir correctamente.",
+        "score": 0.936
+      },
+      {
+        "item_id": "92 122#2",
+        "rank": 2,
+        "id": "59 349",
+        "tipo": "ticket",
+        "titulo": "Configuración de Impresora Kiosera TaskAlfa 7003i.",
+        "solucion": "Se procedió a configurar el puerto de red de la impresora, desde el panel de control de la CPU, con la nueva IP asignada a dicha impresora, Se realizo pruebas de impresión enviando un documento el cual imprimió sin problemas.",
+        "score": 0.831
+      },
+      {
+        "item_id": "92 122#3",
+        "rank": 3,
+        "id": "83 248",
+        "tipo": "ticket",
+        "titulo": "Configuración de impresora multifuncional Kyocera TaskAlfa7003i",
+        "solucion": "Se procedió con la configuración de la impresora, quedando habilita para imprimir.",
+        "score": 0.802
+      },
+      {
+        "item_id": "92 122#4",
+        "rank": 4,
+        "id": "20 610",
+        "tipo": "ticket",
+        "titulo": "Impresora multifuncional - Configurar",
+        "solucion": "Se procedió a instalar el controlador de la impresora Kyocera TASKAlfa 7003i que tienen en la oficina.",
+        "score": 0.784
+      },
+      {
+        "item_id": "92 122#5",
+        "rank": 5,
+        "id": "44 104",
+        "tipo": "ticket",
+        "titulo": "CONFIGURACIÓN DE IMPRESORA",
+        "solucion": "Se procedió a configurar la impresora Kyocera TASKAlfa 7003i en la computadora del usuario.",
+        "score": 0.766
+      }
+    ]
+  },
+  {
+    "ticket_id": "92 266",
+    "titulo": "Cuenta de [NOMBRE] - no reconoce contraseña",
+    "solucion_real": "Se reseteó contraseña cuenta de [NOMBRE].",
+    "candidatas": [
+      {
+        "item_id": "92 266#1",
+        "rank": 1,
+        "id": "72 624",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - cambio de contraseña",
+        "solucion": "Se reseteó contraseña cuenta de [NOMBRE] Se reseteó contraseña cuenta de Dominio",
+        "score": 0.725
+      },
+      {
+        "item_id": "92 266#2",
+        "rank": 2,
+        "id": "22 625",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - activación (copia 315)",
+        "solucion": "Atendido a excepción de estas cuentas que no han sido creadas: [NOMBRE] RIOS y [NOMBRE].",
+        "score": 0.706
+      },
+      {
+        "item_id": "92 266#3",
+        "rank": 3,
+        "id": "79 263",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - cambio de contraseña",
+        "solucion": "Se reseteó contraseña cuenta de [NOMBRE] Se reseteó contraseña cuenta de [NOMBRE], usuario validó generacion/grabación de Word",
+        "score": 0.703
+      },
+      {
+        "item_id": "92 266#4",
+        "rank": 4,
+        "id": "53 565",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - cambio de contraseña Administrador local",
+        "solucion": "Se reseteó contraseña de administrador local, solicitado por técnico Se atendió según O.S.",
+        "score": 0.698
+      },
+      {
+        "item_id": "92 266#5",
+        "rank": 5,
+        "id": "4 772",
+        "tipo": "ticket",
+        "titulo": "Cuenta de [NOMBRE] - activación",
+        "solucion": "cuenta del usuario esta deshabilitado. Dejó de laborar en Dic del 2023. Se informó a la srta [NOMBRE] gestionar como cuenta nueva",
+        "score": 0.696
+      }
+    ]
+  },
+  {
+    "ticket_id": "67 994",
+    "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+    "solucion_real": "Se procedió con la ampliación de la cuenta de dominio, según OS vigente.",
+    "candidatas": [
+      {
+        "item_id": "67 994#1",
+        "rank": 1,
+        "id": "76 883",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+        "solucion": "Se amplía la vigencia hasta el día 11/07/2025. Es necesario que se envíe las OS firmadas para la ampliación por el total de días",
+        "score": 0.829
+      },
+      {
+        "item_id": "67 994#2",
+        "rank": 2,
+        "id": "76 880",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+        "solucion": "Se procedió a amplia la vigencia de la cuenta de dominio según orden de servicio",
+        "score": 0.799
+      },
+      {
+        "item_id": "67 994#3",
+        "rank": 3,
+        "id": "80 312",
+        "tipo": "ticket",
+        "titulo": "Cuenta de Usuario - Ampliar Vigencia según O/S",
+        "solucion": "Se responde correo indicando que se realizo la ampliación de vigencia de las O/S.",
+        "score": 0.787
+      },
+      {
+        "item_id": "67 994#4",
+        "rank": 4,
+        "id": "82 127",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia excepcionalmente",
+        "solucion": "Se amplió de manera excepcional por 3 días la vigencia de la cuenta, ya que, la OS se encuentra en trámite.",
+        "score": 0.755
+      },
+      {
+        "item_id": "67 994#5",
+        "rank": 5,
+        "id": "42 338",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Se observó que la cuenta había caducado hace 3 días, por lo que según la OS vigente se procedió en ampliar la vigencia de la cuenta. Asimismo, se validó con el usuario que se restablecieron sus accesos.",
+        "score": 0.657
+      }
+    ]
+  },
+  {
+    "ticket_id": "67 995",
+    "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+    "solucion_real": "Se procedió con la ampliación de la cuenta de dominio, según OS vigente.",
+    "candidatas": [
+      {
+        "item_id": "67 995#1",
+        "rank": 1,
+        "id": "76 883",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+        "solucion": "Se amplía la vigencia hasta el día 11/07/2025. Es necesario que se envíe las OS firmadas para la ampliación por el total de días",
+        "score": 0.829
+      },
+      {
+        "item_id": "67 995#2",
+        "rank": 2,
+        "id": "76 880",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+        "solucion": "Se procedió a amplia la vigencia de la cuenta de dominio según orden de servicio",
+        "score": 0.799
+      },
+      {
+        "item_id": "67 995#3",
+        "rank": 3,
+        "id": "80 312",
+        "tipo": "ticket",
+        "titulo": "Cuenta de Usuario - Ampliar Vigencia según O/S",
+        "solucion": "Se responde correo indicando que se realizo la ampliación de vigencia de las O/S.",
+        "score": 0.787
+      },
+      {
+        "item_id": "67 995#4",
+        "rank": 4,
+        "id": "82 127",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia excepcionalmente",
+        "solucion": "Se amplió de manera excepcional por 3 días la vigencia de la cuenta, ya que, la OS se encuentra en trámite.",
+        "score": 0.755
+      },
+      {
+        "item_id": "67 995#5",
+        "rank": 5,
+        "id": "42 338",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Se observó que la cuenta había caducado hace 3 días, por lo que según la OS vigente se procedió en ampliar la vigencia de la cuenta. Asimismo, se validó con el usuario que se restablecieron sus accesos.",
+        "score": 0.657
+      }
+    ]
+  },
+  {
+    "ticket_id": "67 996",
+    "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+    "solucion_real": "Se procedió con la ampliación de la cuenta de dominio, según OS vigente.",
+    "candidatas": [
+      {
+        "item_id": "67 996#1",
+        "rank": 1,
+        "id": "76 883",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+        "solucion": "Se amplía la vigencia hasta el día 11/07/2025. Es necesario que se envíe las OS firmadas para la ampliación por el total de días",
+        "score": 0.829
+      },
+      {
+        "item_id": "67 996#2",
+        "rank": 2,
+        "id": "76 880",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia según OS",
+        "solucion": "Se procedió a amplia la vigencia de la cuenta de dominio según orden de servicio",
+        "score": 0.799
+      },
+      {
+        "item_id": "67 996#3",
+        "rank": 3,
+        "id": "80 312",
+        "tipo": "ticket",
+        "titulo": "Cuenta de Usuario - Ampliar Vigencia según O/S",
+        "solucion": "Se responde correo indicando que se realizo la ampliación de vigencia de las O/S.",
+        "score": 0.787
+      },
+      {
+        "item_id": "67 996#4",
+        "rank": 4,
+        "id": "82 127",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario - Ampliar vigencia excepcionalmente",
+        "solucion": "Se amplió de manera excepcional por 3 días la vigencia de la cuenta, ya que, la OS se encuentra en trámite.",
+        "score": 0.755
+      },
+      {
+        "item_id": "67 996#5",
+        "rank": 5,
+        "id": "42 338",
+        "tipo": "ticket",
+        "titulo": "Cuenta de usuario bloqueada",
+        "solucion": "Se observó que la cuenta había caducado hace 3 días, por lo que según la OS vigente se procedió en ampliar la vigencia de la cuenta. Asimismo, se validó con el usuario que se restablecieron sus accesos.",
+        "score": 0.657
+      }
+    ]
+  },
+  {
+    "ticket_id": "67 998",
+    "titulo": "Correo electrónico - Actualizar grupo de distribución",
+    "solucion_real": "Se atendió el pedido",
+    "candidatas": [
+      {
+        "item_id": "67 998#1",
+        "rank": 1,
+        "id": "15 089",
+        "tipo": "ticket",
+        "titulo": "Problemas con Correo",
+        "solucion": "Se gestiono para que puedan agregar a la lista de distribución el correo para que pueda llegar las notificaciones de OGRH.",
+        "score": 0.606
+      },
+      {
+        "item_id": "67 998#2",
+        "rank": 2,
+        "id": "95 986",
+        "tipo": "ticket",
+        "titulo": "Correo - Habilitar comunicados.",
+        "solucion": "La usuaria ya se encontraba en el grupo [CORREO] Se le eliminó y volvió a agregar al grupo",
+        "score": 0.601
+      },
+      {
+        "item_id": "67 998#3",
+        "rank": 3,
+        "id": "52 834",
+        "tipo": "ticket",
+        "titulo": "Correo - incluir en lista de distribución",
+        "solucion": "se envió correo indicando: el requerimiento debe de ser realizado por su coordinador administrativo o por su jefe inmediato",
+        "score": 0.585
+      },
+      {
+        "item_id": "67 998#4",
+        "rank": 4,
+        "id": "44 928",
+        "tipo": "ticket",
+        "titulo": "Correo - No recibe correo dirigido al grupo de distribución MTC",
+        "solucion": "Se verifico que su correo no tiene ninguna regla donde no le llegan los correos de recursos humanos.",
+        "score": 0.582
+      },
+      {
+        "item_id": "67 998#5",
+        "rank": 5,
+        "id": "60 672",
+        "tipo": "ticket",
+        "titulo": "Correo electrónico - [NOMBRE] lleno",
+        "solucion": "Se apoyo en pasar todos los correos antiguos a un PST para que tenga espacio en su correo institucional",
+        "score": 0.567
+      }
+    ]
+  }
+]

@@ -18,10 +18,14 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/golden_pool.json
+!data/processed/golden_set_sample.json
+!data/processed/relevance_pool.json
 
 # KEDB markdown live docs (generated; keep folder)
 data/kedb/articles/*
 !data/kedb/articles/.gitkeep
+!data/kedb/articles/*.md
 
 # Docker volumes
 chroma_data/

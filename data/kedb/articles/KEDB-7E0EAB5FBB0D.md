@@ -1,0 +1,30 @@
+---
+articulo_id: KEDB-7E0EAB5FBB0D
+titulo: Inconvenientes para abrir documentos desde el STD (Word u otros)
+estado: validado
+categoria: Aplicaciones MTC > STD
+version: 1
+fecha_generacion: 2026-12-05T04:00:21.257870+00:00
+---
+
+# Inconvenientes para abrir documentos desde el STD (Word u otros)
+
+## Síntoma
+El usuario no puede abrir documentos desde el STD; al intentar abrir Word aparece solicitud de credenciales; aparece error de DLL (por ejemplo MSVCP140_ATOMIC_WAIT.dll); los archivos no cargan o muestran contenido vacío; el navegador no permite acceder al documento.
+
+## Categoría
+Aplicaciones MTC > STD
+
+## Causa probable
+Conflicto de credenciales por cambio o vencimiento de contraseña; credenciales guardadas corruptas en el Administrador de credenciales de Windows o en el navegador; cuenta de Active Directory bloqueada o contraseña no sincronizada con la autenticación del STD; caché y archivos temporales de Office o navegador corruptos; falta o corrupción de componentes de Office/Visual C++ (DLL faltante); aplicaciones locales (de fábrica) que restringen acceso; problemas puntuales del sistema de trámite (documentos corruptos por cortes) o conectividad/proxy.
+
+## Solución
+Acciones recomendadas, en orden: 1) Verificar con el usuario si cambió o venció su contraseña; pedir que ingrese la nueva contraseña en el equipo y en el acceso al STD. 2) Eliminar credenciales guardadas en el Administrador de credenciales de Windows y credenciales almacenadas en el navegador (ej. Google Chrome), luego reiniciar sesión. 3) Si la cuenta está bloqueada o hay desincronización, restablecer/desbloquear la cuenta en Active Directory y actualizar la contraseña en la autenticación del STD. 4) Borrar caché y archivos temporales de Office y del navegador; liberar memoria temporal y reiniciar la PC. 5) Revisar conectividad y proxy; si al iniciar sesión el sistema indica contraseña caducada, forzar cambio y volver a iniciar sesión. 6) Si aparece error por DLL faltante (MSVCP140_ATOMIC_WAIT.dll u otro), reparar o reinstalar Microsoft Office y/o instalar la versión adecuada del Visual C++ Redistributable; aplicar reparación de Office. 7) Desinstalar cualquier aplicación local de fábrica que restrinja acceso y validar nuevamente. 8) Si el problema es por documentos generados en un corte del sistema, solicitar anular y regenerar los documentos en el STD. 9) Validar con el usuario que puede abrir los documentos y registrar conformidad. Si persiste, escalar a soporte de aplicaciones con logs y captura del error.
+
+## Aplicable a
+Usuarios del Sistema de Trámite Documentario (STD) en estaciones Windows que usan Microsoft Word/Office; cuentas de dominio/Active Directory; equipos con navegadores (Chrome) y posibles aplicaciones locales que restrinjan acceso.
+
+## Trazabilidad
+- Tickets fuente: 88 885, 88 576, 21 923, 61 348, 48 836, 75 814, 73 553, 73 505, 73 275, 70 775, 70 011, 70 009, 69 840, 68 549, 68 398, 68 381, 67 617, 67 489, 67 230, 67 168, 67 041, 66 997, 65 828, 65 744, 65 668, 65 667, 65 666, 65 640, 64 937, 63 946, 63 957, 63 816, 63 086, 63 076, 62 579, 62 337, 62 109, 61 583, 59 622, 59 152, 59 151, 59 104, 59 062, 57 407, 56 582, 56 581, 56 526, 56 373, 55 960, 55 599, 54 993, 48 855, 48 305, 47 524, 47 204, 47 042, 47 009, 45 685, 45 681, 45 680, 45 503, 45 165, 44 990, 44 931, 44 925, 44 892, 44 690, 44 184, 44 123, 42 800, 40 045, 38 632, 36 172, 35 393, 34 255, 33 593, 32 765, 31 338, 31 255, 30 981, 30 873, 30 833, 30 685, 30 256, 30 221, 30 018, 29 980, 29 972, 29 970, 28 697, 28 592, 27 327, 27 308, 23 543, 23 489, 88 264, 16 910, 3 219, 3 078, 88 063, 86 406, 87 272, 50 513, 44 634, 8 533, 17 416, 29 309, 64 631, 64 581, 63 781, 20 810, 14 591, 13 697, 61 928, 61 645, 53 237, 52 202, 51 525, 30 144, 29 598, 28 780, 27 161, 51 612, 65 081, 63 467, 62 588, 40 071, 63 846, 66 237, 66 233, 37 681, 29 773, 90 929, 78 001, 78 002, 77 993, 76 970, 76 468, 76 469, 76 466, 76 464, 76 439, 76 091, 76 096, 76 083, 76 079, 70 885, 70 886, 70 887, 70 889, 70 890, 70 891, 70 892, 70 893, 70 894, 70 888, 70 895, 70 896, 70 898, 70 897, 70 884, 70 883, 69 379, 68 966, 68 978, 68 967, 68 369, 68 351, 68 341, 67 954, 67 934, 66 529, 66 241, 65 821, 65 819, 65 597, 63 836, 63 829, 63 827, 63 460, 60 955, 60 954, 90 652, 90 090, 90 118, 90 119, 90 120, 90 121, 90 122, 90 123, 90 124, 90 125, 90 126, 90 127, 89 620, 89 174, 89 178, 89 179, 89 208, 89 213, 88 033, 88 035, 88 046, 88 056, 86 827, 86 756, 86 787, 86 788, 86 796, 86 467, 86 472, 86 474, 86 485, 86 489, 86 517, 86 460, 86 465, 86 359, 86 302, 86 321, 84 794, 84 769, 84 206, 84 246, 84 260, 82 570, 81 848, 81 852, 81 765, 81 745, 81 681, 81 729, 81 160, 80 777, 80 798, 80 807, 80 459, 79 901, 79 911, 79 914, 79 920, 79 921, 79 888, 79 894, 79 880, 79 412, 79 413, 79 351, 78 770, 78 779, 78 783, 78 785, 57 321, 56 925, 56 134, 90 987, 90 927, 71 113, 71 034, 70 434, 70 396, 69 991, 69 622, 67 262, 66 781, 63 930, 63 084, 63 079, 62 651, 62 157, 62 158, 62 159, 62 160, 61 876, 61 879, 61 880, 61 881, 61 882, 61 883, 61 884, 61 885, 61 886, 61 887, 61 888, 61 889, 61 890, 61 891, 61 892, 61 893, 61 894, 61 895, 61 896, 61 897, 61 898, 15 513, 81 265, 81 267, 81 268, 81 269, 81 270, 81 271, 81 272, 81 273, 81 274, 81 275, 96 039, 96 030, 96 033, 96 032, 94 803, 94 802, 94 799, 94 812, 94 815, 94 818, 94 843, 94 846, 94 847, 94 665, 94 328, 92 452, 91 665, 91 301, 94 661, 58 746, 67 979, 67 568, 62 178, 60 863, 60 692, 93 854, 56 830, 52 506, 47 607, 46 704, 43 901, 90 239, 37 738, 30 118, 87 490, 82 527, 45 226, 2 461, 58 822, 67 066, 34 525, 24 115, 56 242, 46 613, 46 213, 45 984, 44 392, 44 322, 33 633, 33 567, 33 565, 33 563, 27 285, 79 990, 83 143, 67 095, 40 905, 74 414, 70 790, 70 410, 69 877, 68 348, 68 165, 44 952, 81 101, 79 846, 38 444, 68 366, 85 255, 57 746, 21 498, 48 763, 43 748, 58 682, 58 671, 49 801, 37 158, 35 391, 41 625, 31 466, 67 213, 57 777, 79 166, 34 876, 44 169, 44 023, 22 911, 50 597, 54 459, 42 960, 7 291, 42 413
+- Última actualización: 2026-12-05
+- Estado: validado

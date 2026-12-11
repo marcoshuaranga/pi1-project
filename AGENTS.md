@@ -11,7 +11,7 @@ Guidance for AI coding agents working in this repo.
 - Run the smallest relevant validation for the change: `uv run pytest` for Python changes, `uv run ruff check .` for linting, and `npm run build` for frontend changes when files under `web/` are touched.
 - Feature flags ([ADR-0011](docs/adr/0011-feature-flags-funcionales.md)): a new optional, risky or unfinished HU is born behind a flag in `pi_core/feature_flags.py` (guard the endpoint with `require_feature`/`ensure_feature`, mirror it in `web/src/featureFlags.tsx`). Never flag the core (HU01/04/06/08/09/10); remove the flag once the HU is accepted.
 - Git workflow: this repo uses **trunk-based development** and **all development happens on `main`**. Commit small and often, and push directly to `main`; do not create feature/fix branches or PRs, and do not leave work on any other branch. If a change spans many files or may collide with a parallel session, work in a git worktree instead, but still land the result on `main`.
-- Do not commit raw data files or generated artifacts from the data pipeline unless the task explicitly requires updating demo/test fixtures.
+- Never commit `data/raw/` (the unanonymized `.xlsx` and anything else in it) or `.env`. Everything else in `data/` stays ignored except what `.gitignore` explicitly re-includes: the KEDB articles (`data/kedb/articles/*.md`) and the golden sets (`golden_pool.json`, `golden_set_sample.json`, `relevance_pool.json` in `data/processed/`), which are versioned as validated evidence. Do not add other generated artifacts from the pipeline unless the task explicitly requires it.
 
 ## What this is
 
