@@ -15,6 +15,14 @@ cp .env.example .env
 # place the raw inbox export in data/raw/
 ```
 
+### No real export? Use the synthetic one
+
+```bash
+docker compose --profile pipeline run --rm pipeline synthetic
+```
+
+Writes an invented GLPI export to `data/raw/Tickets_Consolidados.xlsx` and refuses to overwrite an existing file unless `--force` is given. It exercises the pipeline but does not reproduce the real distributions, so its metrics are not thesis evidence.
+
 ## Start the stack
 
 ```bash

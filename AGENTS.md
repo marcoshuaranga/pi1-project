@@ -42,13 +42,13 @@ packages/core/src/pi_core/   Shared domain library — imported by every backend
 apps/api/src/pi_api/         FastAPI app: routers + WebSocket (/ws/pipeline/{ticket_id})
 apps/worker/src/pi_worker/   arq worker: KEDB generation + evaluation jobs
 apps/pipeline/src/pi_pipeline/  Batch DVC ingest CLI (extract → anonymize → ingest → embed)
-web/                  React + Vite + TypeScript frontend (3 screens: Operador, Experto KEDB, Coordinador)
+web/                  React + Vite + TypeScript frontend (pages in web/src/pages: Operador, WhatsApp, Experto KEDB, Dashboard del Coordinador, Docs, Feature flags)
 litellm/config.yaml   LiteLLM proxy config (model aliases for gpt-4o-mini / claude-sonnet-5)
 scripts/              seed_demo.py, reset_demo.py — demo data lifecycle
 data/, .dvc/, dvc.yaml  DVC pipeline (extract → anonymize → ingest → embed); never commit the raw .xlsx
 docs/adr/             Architecture decision records
 CONTEXT.md            Domain glossary — read this first
-PRD.md, DEMO*.md      Product spec and demo runbook/QA (Spanish)
+PRD.md, demo/         Product spec; demo narrative, runbook and QA under demo/ (Spanish)
 ```
 
 ## Running it

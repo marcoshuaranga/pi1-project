@@ -49,15 +49,22 @@ docker compose --profile pipeline run --rm pipeline full
 curl -X POST http://localhost:8000/kedb/seed-demo
 ```
 
-### Ruta B: sin datos propios (exploración limitada)
+### Ruta B: sin datos reales, con un export sintético
 
-Sin un histórico indexado, el Clasificador y el Agente RAG no tienen contra qué comparar, así que no se reproduce el flujo completo. Sí puedes explorar:
+El subcomando `synthetic` genera un export GLPI **inventado** (sin datos personales) con la misma forma que el real, y el resto del pipeline corre igual:
 
-- la interfaz y el ciclo de vida del artículo KEDB con el artículo demo (`curl -X POST http://localhost:8000/kedb/seed-demo`, fixture en `data/fixtures/`);
-- los contratos de la API en `/docs`;
-- las pruebas: `uv sync && uv run pytest` (el contenido de `packages/core/tests` pasó en el entorno del equipo, que sí tiene datos locales; las pruebas `integration` se omiten si ChromaDB no responde).
+```bash
+docker compose --profile pipeline run --rm pipeline synthetic        # escribe data/raw/Tickets_Consolidados.xlsx
+docker compose --profile pipeline run --rm pipeline full
+curl -X POST http://localhost:8000/kedb/seed-demo
+```
 
-> **Pendiente conocido:** falta un generador de datos sintéticos para que la Ruta B reproduzca el flujo completo sin el export real. Es un buen primer aporte; ver [CONTRIBUTING.md](CONTRIBUTING.md).
+- Se niega a sobrescribir un `Tickets_Consolidados.xlsx` existente (podría ser el export real); `--force` lo permite. Opciones: `--n` (tickets, 600 por defecto), `--seed`, `--output`.
+- Conserva las nueve categorías top-9, títulos recurrentes con variantes, soluciones largas y fechas en los tres splits temporales. Su código está en [apps/pipeline/src/pi_pipeline/synthetic.py](apps/pipeline/src/pi_pipeline/synthetic.py).
+- **No reproduce las distribuciones del histórico real**, así que las métricas que obtengas con estos datos sirven para probar el flujo, no como evidencia de rendimiento.
+- Verificado con pruebas automáticas (extracción, splits, solución mínima, familias de títulos y compuerta de privacidad). La etapa `embed` y la carga en ChromaDB no se han ejecutado con estos datos.
+
+Sin ningún histórico indexado, en cambio, solo puedes explorar la interfaz, el ciclo de vida del artículo KEDB con el artículo demo (fixture en `data/fixtures/`), los contratos de la API en `/docs` y las pruebas (`uv sync && uv run pytest`; las `integration` se omiten si ChromaDB no responde).
 
 ## Configuración mínima
 

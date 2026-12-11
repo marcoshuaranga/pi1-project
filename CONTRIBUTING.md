@@ -37,6 +37,7 @@ Si cambias un Dockerfile o una dependencia, comprueba que la imagen construye en
 | Cambiar la estrategia de generación KEDB | `pi_core/services/kedb_generation.py`; ver ADR-0005, ADR-0013 y ADR-0014 (cadena de sustitución) |
 | Ajustar la fórmula de prioridad | `pi_core/agents/prioritizer/` y ADR-0007 |
 | Agregar una capacidad opcional o inestable | Nacerá detrás de un feature flag: `pi_core/feature_flags.py` y `web/src/featureFlags.tsx` (ADR-0011) |
+| Probar el pipeline sin datos reales | `apps/pipeline/src/pi_pipeline/synthetic.py` (subcomando `synthetic`); si agregas categorías o columnas al export, actualízalo y su prueba |
 | Tomar una decisión difícil de revertir | Agrega un ADR nuevo (`docs/adr/00NN-slug.md`) y enlázalo en el índice. No reutilices números existentes |
 
 ## Flujo de trabajo
