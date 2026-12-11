@@ -43,17 +43,45 @@ Raw GLPI export
   -> validated articles feed the next retrieval cycle
 ```
 
+### Component view
+
+```mermaid
+flowchart LR
+    Web[web: React + Vite] -->|REST + WebSocket| API[apps/api: FastAPI]
+    API --> Core[packages/core: pi_core]
+    API -->|encola jobs| Redis[(Redis)]
+    Redis --> Worker[apps/worker: arq]
+    Worker --> Core
+    Pipeline[apps/pipeline: ingesta por lotes] --> Core
+    Core --> Chroma[(ChromaDB)]
+    Core --> Store[(SQLite + artículos KEDB en markdown)]
+    Core --> LLM[LiteLLM / proveedor LLM]
+```
+
+The ticket pipeline runs synchronously inside the API; KEDB generation and evaluation run as asynchronous jobs in the worker ([ADR-0009](../adr/0009-sync-ticket-pipeline-async-kedb-jobs.md)).
+
 ## 4. Key architectural decisions
 
-The project’s technical choices are captured in the ADRs under [docs/adr](../adr):
+The project’s technical choices are captured in the ADRs under [docs/adr](../adr/README.md):
 
 - LangGraph orchestration
 - OpenAI GPT-4o-mini for synthesized KEDB content
 - ChromaDB for vector retrieval
 - text-embedding-3-small for shared embedding space
-- HDBSCAN for KEDB clustering
+- KEDB generation by title families: exact normalized titles (ADR-0013) superseded by semantic families (ADR-0014, current default). HDBSCAN (ADR-0005) remains only as a sampled diagnostic path
 - fixed business-formula prioritization
 - regex + spaCy anonymization
+- functional feature flags ([ADR-0011](../adr/0011-feature-flags-funcionales.md))
+
+### Current state versus design intent
+
+- The orchestrator graph is **strictly sequential** (`anonymize → classify → prioritize → rag`). The conditional routing described in [ADR-0006](../adr/0006-conditional-routing-in-orchestrator-graph.md) is a design target, not implemented.
+- In the Priorizador, impact, SLA and requester criticality are heuristics; historical recurrence is a real signal derived from the nearest `train` neighbour ([ADR-0007](../adr/0007-fixed-business-formula-for-priority-scoring.md)).
+- Evaluation metrics are labelled `objetivo`, `proxy` or `medido` in [specs/001-mvp-closed-assistance-kedb-loop/contracts/metrics.md](../../specs/001-mvp-closed-assistance-kedb-loop/contracts/metrics.md); only `medido` is a measurement.
+
+## Extension points
+
+See the table in [CONTRIBUTING.md](../../CONTRIBUTING.md#cómo-extender) for where to add an agent, switch LLM or embedding provider, change the KEDB generation strategy, or add a feature-flagged capability.
 
 ## 5. Repository boundaries
 

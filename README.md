@@ -1,69 +1,87 @@
 # Plataforma Multi-Agente RAG + KEDB — OITSI-MTC
 
-Plataforma de asistencia inteligente para la Mesa de Ayuda con ciclo cerrado asistencia ↔ KEDB.
+Plataforma de asistencia inteligente para la Mesa de Ayuda con ciclo cerrado asistencia ↔ KEDB: clasifica y prioriza tickets, recupera soluciones similares y, a partir de tickets resueltos, genera artículos KEDB con trazabilidad hacia sus tickets de origen, validados por un experto antes de publicarse.
 
-## Documentación principal
+Es el producto construido en el Proyecto de Investigación (UPC) para la Mesa de Ayuda de la OITSI del MTC, y se comparte como caso de estudio y base para seguir desarrollándolo. El código se publica bajo licencia [MIT](LICENSE); **los datos del MTC no están incluidos ni se pueden compartir** (ver [Datos](#datos)).
 
-- [CONTEXT.md](CONTEXT.md): glosario de dominio y lenguaje canónico del producto.
-- [PRD.md](PRD.md): alcance, historias de usuario, métricas y especificación funcional.
-- [AGENTS.md](AGENTS.md): reglas operativas para agentes y contribuyentes.
-- [docs/README.md](docs/README.md): índice de toda la documentación técnica y de producto.
-- [docs/architecture/overview.md](docs/architecture/overview.md): vista general de la arquitectura del sistema.
-- [docs/operations/setup.md](docs/operations/setup.md): setup, arranque y validación del entorno.
-- [specs/001-mvp-closed-assistance-kedb-loop/spec.md](specs/001-mvp-closed-assistance-kedb-loop/spec.md): baseline Spec Kit del comportamiento actual.
-- [specs/001-mvp-closed-assistance-kedb-loop/quickstart.md](specs/001-mvp-closed-assistance-kedb-loop/quickstart.md): validación ejecutable del baseline.
-- [demo/README.md](demo/README.md): narración y flujo de la demo.
-- [demo/runbook.md](demo/runbook.md): checklist operativo y go/no-go.
-- [demo/qa.md](demo/qa.md): preguntas de defensa y respuestas de negocio/arquitectura.
+## Qué hace
 
-## Mapa de documentación
-
-```text
-root/
-├── CONTEXT.md         # lenguaje y dominio
-├── PRD.md             # requisitos y alcance
-├── AGENTS.md          # reglas de contribución
-├── README.md          # entrada del proyecto
-├── docs/
-│   ├── README.md      # índice general
-│   ├── architecture/  # arquitectura y repo map
-│   ├── operations/    # setup y troubleshooting
-│   └── adr/           # decisiones técnicas
-├── demo/
-│   ├── README.md      # narrativa de la demo
-│   ├── runbook.md     # checklist operativo
-│   └── qa.md          # preguntas de defensa
-└── web/, apps/, packages/, scripts/  # implementación
+```mermaid
+flowchart LR
+    T[Ticket nuevo] --> A[Anonimizar] --> C[Clasificador] --> P[Priorizador] --> R[Agente RAG]
+    R --> S[Top-5 de soluciones: tickets históricos y artículos KEDB validados]
+    H[(Tickets resueltos)] --> G[GeneradorKEDB] --> B[Borrador KEDB]
+    B --> E{Experto valida}
+    E -- validado --> R
 ```
+
+El ciclo se cierra cuando un artículo validado por el experto pasa a ser fuente de las siguientes recuperaciones. Detalle en [docs/architecture/overview.md](docs/architecture/overview.md).
+
+## Cómo leer este repo
+
+1. [CONTEXT.md](CONTEXT.md): glosario de dominio y lenguaje canónico (el código mezcla términos en español e inglés).
+2. [docs/architecture/overview.md](docs/architecture/overview.md): arquitectura, estado real, límites conocidos y puntos de extensión.
+3. [docs/adr/](docs/adr/README.md): decisiones técnicas y por qué se eligió cada una.
+4. [PRD.md](PRD.md) y [specs/](specs/): alcance, historias de usuario y contratos.
+5. [CONTRIBUTING.md](CONTRIBUTING.md): cómo cambiarlo y extenderlo con seguridad. [AGENTS.md](AGENTS.md) trae las reglas operativas completas.
+
+Además: [docs/README.md](docs/README.md) (índice de toda la documentación), [docs/operations/setup.md](docs/operations/setup.md) (setup y operación), [demo/](demo/README.md) (narración, runbook y preguntas de defensa).
 
 ## Inicio rápido
 
+Requisitos: Docker + Docker Compose. Para desarrollo local también `uv` (Python) y Node/npm (`web/`).
+
 ```bash
 cp .env.example .env
-# editar OPENAI_API_KEY
-
-# datos de entrada
-# colocar Tickets_Consolidados.xlsx en data/raw/
-
+# completar las claves según el proveedor elegido (ver "Configuración mínima")
 docker compose up --build
+```
 
+Interfaces: Web http://localhost:3000 · API http://localhost:8000/docs · ChromaDB http://localhost:8001.
+
+### Ruta A: con un export de tickets GLPI
+
+Es la ruta completa: clasificación, prioridad, RAG y generación KEDB necesitan el histórico indexado.
+
+```bash
+# colocar Tickets_Consolidados.xlsx en data/raw/  (no se versiona)
 docker compose --profile pipeline run --rm pipeline full
 curl -X POST http://localhost:8000/kedb/seed-demo
 ```
 
-## Requisitos
+### Ruta B: sin datos propios (exploración limitada)
 
-- Docker + Docker Compose
-- clave de OpenAI
-- export GLPI en `data/raw/`
+Sin un histórico indexado, el Clasificador y el Agente RAG no tienen contra qué comparar, así que no se reproduce el flujo completo. Sí puedes explorar:
 
-## Flujo recomendado
+- la interfaz y el ciclo de vida del artículo KEDB con el artículo demo (`curl -X POST http://localhost:8000/kedb/seed-demo`, fixture en `data/fixtures/`);
+- los contratos de la API en `/docs`;
+- las pruebas: `uv sync && uv run pytest` (el contenido de `packages/core/tests` pasó en el entorno del equipo, que sí tiene datos locales; las pruebas `integration` se omiten si ChromaDB no responde).
 
-1. Revisar [CONTEXT.md](CONTEXT.md) para entender términos del dominio.
-2. Leer [PRD.md](PRD.md) para objetivos y alcance.
-3. Consultar [docs/architecture/overview.md](docs/architecture/overview.md) para la vista de componentes.
-4. Usar [demo/README.md](demo/README.md) y [demo/runbook.md](demo/runbook.md) para la sesión de demostración.
-5. Consultar la especificación bajo `specs/` antes de implementar cambios de producto.
+> **Pendiente conocido:** falta un generador de datos sintéticos para que la Ruta B reproduzca el flujo completo sin el export real. Es un buen primer aporte; ver [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Configuración mínima
+
+| Quiero… | Necesito |
+|---|---|
+| Probar sin pagar proveedores de embeddings | `EMBEDDING_PROVIDER=local` (valor por defecto en `.env.example`; modelo multilingüe en CPU) |
+| Usar OpenAI | `OPENAI_API_KEY` y `LLM_PROVIDER=openai` |
+| Enrutar por el proxy LiteLLM (valor por defecto) | `LLM_PROVIDER=litellm`, `LITELLM_MASTER_KEY` opcional, y la clave del proveedor que respalde el alias en `litellm/config.yaml` |
+| Usar Azure OpenAI | `AZURE_OPENAI_*` (ver comentarios de `.env.example`) |
+
+La síntesis de artículos KEDB es el único paso que depende de un LLM generativo (ADR-0002).
+
+## Datos
+
+- `data/raw/` contiene el export de GLPI con datos personales: **nunca se versiona**. Tampoco `.env`.
+- Se versionan solo los artefactos de evidencia que `.gitignore` re-incluye: los artículos KEDB (`data/kedb/articles/*.md`) y los golden sets (`golden_pool.json`, `golden_set_sample.json`, `relevance_pool.json`).
+- La licencia MIT cubre el código y la documentación de este repo, no los datos del MTC.
+
+## Estado y límites conocidos
+
+- El grafo del Orquestador es **secuencial** (`anonymize → classify → prioritize → rag`). El enrutamiento condicional del ADR-0006 es diseño objetivo, no está implementado.
+- En el Priorizador, impacto, SLA y criticidad del solicitante siguen siendo heurísticas; solo la recurrencia histórica es una señal real (ADR-0007, actualización del 5-dic-2026).
+- Las métricas de evaluación llevan la etiqueta `objetivo`, `proxy` o `medido` en [specs/001-mvp-closed-assistance-kedb-loop/contracts/metrics.md](specs/001-mvp-closed-assistance-kedb-loop/contracts/metrics.md). Una métrica `objetivo` o `proxy` no es una medición.
+- El borrado de nombres propios requiere el modelo spaCy `es_core_news_lg` (lo instalan los Dockerfiles; un entorno `uv` local no).
 
 ## Reset de demo
 
@@ -71,4 +89,8 @@ curl -X POST http://localhost:8000/kedb/seed-demo
 docker compose exec api python scripts/reset_demo.py
 ```
 
-Si necesitas volver a un estado limpio del clúster Kyocera antes de una demo o ensayo.
+Vuelve a un estado limpio del clúster Kyocera antes de una demo o ensayo.
+
+## Licencia
+
+[MIT](LICENSE).
